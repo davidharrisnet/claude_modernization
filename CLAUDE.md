@@ -2,9 +2,47 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Current state
+## The V1 repositories
 
-There is no code yet: no build, lint or test commands exist. The repository holds three LibreOffice drafts in `docs/`:
+V1 is the first iteration of the paper's method. The work is split across five sibling repositories, referred to here by relative path:
+
+| Repo | GitHub | Role |
+|---|---|---|
+| `claude_modernization` (this repo) | davidharrisnet/claude_modernization | The paper, the plan, and the toolkit: the plugin, skills, agents, verifier and reporting that act on the other repos |
+| `../master-antique-repair` | davidharrisnet/master-antique-repair | The legacy app (ASP.NET Web Forms 4.7.2, C#, SQL Server, ASP.NET Identity). The source of truth for behavior, and the public V1 repo |
+| `../master-antique-repair-upgrade` | davidharrisnet/master-antique-repair-upgrade | Windows upgrade (step 1): the legacy app upgraded from .NET Framework 4.7.2 to modern .NET on Windows as ASP.NET Core MVC, behavior unchanged (README only so far) |
+| `../master-antique-repair-spring` | davidharrisnet/master-antique-repair-spring | Spring/Angular conversion (step 2), back end: the upgraded app converted to Java 21, Spring Boot 4 (README only so far) |
+| `../master-antique-repair-angular` | davidharrisnet/master-antique-repair-angular | Spring/Angular conversion (step 2), front end: the upgraded app's UI converted to Angular (empty so far) |
+
+The legacy app is a repair-shop tracker. It has three roles (Customer, Employee, Manager), a `User` hierarchy mapped as table-per-hierarchy, `Ticket` (SUBMITTED → INPROGRESS → COMPLETED), add-only `Comment`, and an append-only `AuditLog`. Its own `README.md` and `CLAUDE.md` describe it in full; read them rather than relying on a summary here.
+
+Web Forms does not exist in modern .NET, so the Windows upgrade rebuilds the UI layer rather than bumping a version. Each `.aspx` page and its code-behind become MVC controllers, actions and views. MVC was chosen because it makes the controller contract explicit before the Spring/Angular conversion maps it to Spring REST endpoints. It is also close to a literal translation here, because the legacy code-behind already acts as a thin controller (read the posted values, call one service method, bind the result). For the same reason there is no intermediate Razor Pages step. The services, repositories and domain classes carry over more directly. The legacy app uses Entity Framework 6.5.1, ASP.NET Identity 2.2.2 and OWIN cookie auth 4.0.0. Moving these to EF Core and ASP.NET Core Identity changes behavior in places, so those are where the recorded tests matter most.
+
+### Current focus: V1, Iteration 1
+
+**V1, Iteration 1 is the entire conversion:** Web Forms 4.7.2 → ASP.NET Core MVC on Windows → Spring Boot + Angular. It has two parts:
+
+1. **V1, Iteration 1, Windows upgrade:** the legacy app upgraded to ASP.NET Core MVC in the upgrade repo. It focuses only on the upgrade; **security stays the same.** Security is deliberately not upgraded or improved in this part, and the modern security design below does not touch it.
+2. **V1, Iteration 1, Spring/Angular conversion:** the upgraded app converted into the Spring and Angular repos, with the new security (see "Security stage").
+
+In the Windows upgrade, the upgraded app keeps the existing users and their ASP.NET Identity 2 password hashes, which ASP.NET Core Identity reads, so existing logins keep working and the recorded login tests pass unchanged. Roles and authorization rules carry over as they are. Stored hashes stay in the Identity 2 format: ASP.NET Core Identity's default rewrite of old hashes on login is turned off (Identity v2 compatibility mode), so security data is unchanged. The paper's security fresh start (modern identity provider, forced password reset, new secrets) belongs to the Spring/Angular conversion, not the Windows upgrade.
+
+All earlier modernization attempts in other sibling folders (`claude_modernization_beta`, `legacy_modernization`, `master-antique-repair-claude`) are set aside. V1 starts over from the paper; do not use them as references.
+
+Windows upgrade decisions still open (discussed, not yet made):
+- **Target .NET version:** .NET 10 (LTS) was recommended.
+- **EF6 or EF Core:** EF 6.4+ runs on modern .NET, so keeping EF6 is the most literal option; EF Core changes query translation, lazy loading and table-per-hierarchy details and could be a separate, labeled step.
+- **Freezing the legacy repo:** a tag such as `v1-baseline` on `db40440` was recommended, so every recorded test cites one fixed reference.
+- **Recording legacy behavior:** the default is the paper's approach, running the legacy app live on Windows against a database freshly built and seeded by its `Scripts/*.ps1`.
+- **What "unchanged" means:** URLs (keep `*.aspx`-style paths or not), postbacks becoming explicit form posts with redirects, and whether UI checks compare data and actions only or visuals too.
+
+### Platform
+
+Work is moving from Linux to Windows. The legacy app runs only on Windows: it needs IIS or IIS Express, SQL Server and PowerShell (its `Scripts/*.ps1` create and seed the database). Recording characterization tests from the live legacy system therefore has to happen on Windows. How V1 records legacy behavior is still to be decided.
+
+## Documents in this repo
+
+There is no toolkit code yet, so no build, lint or test commands exist. The repository holds three LibreOffice drafts in `docs/`:
 
 - `Fidelity-First-Modernization.odt`: the white paper and the main source of truth for the method and the planned toolkit.
 - `Cover_Letter.odt`: a cover letter proposing the method. It claims the toolkit is built, tested and public, so it must not go out until that is true.
@@ -18,12 +56,12 @@ unzip -p "docs/Fidelity-First-Modernization.odt" content.xml | sed -e 's/<\/text
 
 The drafts contain placeholders like `[X]%`, `[Name]` and `[To fill: ...]`. Never invent figures, results or names to fill them.
 
-## What this repository is meant to become
+## The toolkit (built in this repo)
 
-According to the paper, the public repository will hold:
+The paper's deliverables map onto the repositories above:
 
-1. A demonstration conversion of a .NET Framework 4.7.2 Web Forms app (C#, Oracle database) to Java 21, Spring Boot 4 and an Angular/TypeScript front end calling REST endpoints.
-2. A toolkit of Claude Code skills, run by specialist subagents under one orchestrator, shipped as a plugin: manifest at `.claude-plugin/plugin.json`, one `skills/<name>/SKILL.md` per skill, with the repo also serving as a marketplace through `.claude-plugin/marketplace.json`. The plan is to build and test the skills in the project first, load them with the plugin-dir flag, and package them only once they work.
+1. The demonstration conversion, in two steps: the legacy repo is upgraded to modern .NET in the upgrade repo, and the upgraded app is then converted into the Spring and Angular repos. The original 4.7.2 app stays the source of truth for both steps: characterization tests recorded from it must pass unchanged against the upgraded app and against the Spring/Angular app. The paper's design targets an Oracle database for the modernized system, while the legacy app uses SQL Server.
+2. A toolkit of Claude Code skills, run by specialist subagents under one orchestrator, shipped as a plugin from this repo: manifest at `.claude-plugin/plugin.json`, one `skills/<name>/SKILL.md` per skill, with this repo also serving as a marketplace through `.claude-plugin/marketplace.json`. The plan is to build and test the skills in the project first, load them with the plugin-dir flag, and package them only once they work.
 3. A step-by-step guide and an evaluation method that produce comparable measurements across projects.
 
 Planned skills: inventory, testing (characterization tests), model, controller, view, security, configuration and secrets, verification, and reporting. Whether testing and verification are one skill or two is still open.
@@ -36,8 +74,40 @@ Planned skills: inventory, testing (characterization tests), model, controller, 
 - **Every handoff ends in an artifact on disk**, such as the inventory catalogue, a test suite or a pass/fail report. The reporting skill gathers these into one progress view (not started / in progress / passed gate / needs decision).
 - **Inventory first.** It produces a machine-readable catalogue of pages, code-behind, DB calls, config values (from web.config/app.config, transforms, `ConfigurationManager` reads and DB tables, each with a sensitivity flag) and integrations. Every later step works from it, because the main failure mode is omission (missed modules and implicit rules).
 - **Deterministic extraction where possible:** a Roslyn-based script for class and dependency structure (emitting PlantUML/Mermaid), a simple parser for markup controls and event bindings, and a versioned C#→Java conversion table as the authority. An unmapped construct is flagged and the tool stops. Threading semantics (lock reentrancy, memory model, thread pools) are flagged for human review.
-- **Security is re-architected, not translated:** a modern spec (e.g. OIDC + Spring Security), a role-by-permission matrix mined from the legacy app as the test target, a forced password reset (no hash porting), and fresh secrets in a secrets manager.
+- **Security is re-architected, not translated:** a modern spec (e.g. OIDC + Spring Security), a role-by-permission matrix mined from the legacy app as the test target, a forced password reset (no hash porting), and fresh secrets in a secrets manager. This is the target for the later security stage; The Windows upgrade deliberately keeps the existing hashes (see above).
 - **Out of scope:** cloud migration, which is deferred to a second paper.
+
+## Security stage (Spring/Angular conversion target design)
+
+This applies to the Spring/Angular app only; the Windows upgrade keeps the legacy security (see above). Security is defined fresh from a spec. **No mechanisms carry over:** no Identity 2 hashes or password rules, no OWIN cookie or lockout settings, no `RepairAuthHelper`, no external-login packages, no secrets. **Only "who may do what" carries over:** the legacy roles and permissions, including ownership rules (a Customer sees only their own tickets), become the role-by-permission matrix. That matrix is a requirement and the security test target.
+
+**Approach: standards first, AWS as the reference provider.** The app depends only on standard OIDC and X.509, so swapping Cognito for Login.gov or Keycloak, or the AWS load balancer for nginx, changes configuration, not code. AWS deployment itself stays in paper two.
+
+- **Identity:** Amazon Cognito for all users (OIDC, MFA, hosted sign-in). Legacy users are re-created in Cognito with forced new passwords. Customers sign in with Cognito and MFA only.
+- **Sessions:** backend-for-frontend (BFF). Spring is the OAuth client and keeps the tokens; Angular gets only an HttpOnly, Secure, SameSite session cookie.
+- **Client certificates (mock PIV/CAC):** a mock PKI with an offline-style root CA and an issuing CA, separate from mkcert, issues one client-auth certificate per **staff member (Employees and Managers only)** as a `.p12`. Customers get no certificates. Certificates name the person under the domain (e.g. `CN=Alice Smith`, SAN `alice@audioml.org`); they come from our own CA, never from ACM or a public CA, which cannot issue user certificates. The AWS load balancer's mutual TLS checks them against an uploaded trust store and revocation list, and passes the certificate to Spring in a header. Spring accepts that header only from the load balancer; in development a local reverse proxy (e.g. nginx) mimics it. The certificate authenticates; roles always come from the matrix. A `.p12` mocks the trust model, not smart-card key protection.
+- **Staff identity binding (decided):** for staff, the certificate identity and the Cognito sign-in must be the same person, giving two independent factors from two systems. A stolen password fails without the certificate; a stolen certificate fails without Cognito. Revoking a staff member means revoking the certificate and disabling the Cognito user.
+- **Transport:** in production, the public ACM certificate for `audioml.org` on the AWS load balancer; Spring must trust the load balancer's forwarded headers. The certificate proves the server's identity only; it cannot issue user certificates. In development, use a mkcert certificate for the `audioml.org` names in use plus `localhost` and `127.0.0.1`, with a hosts-file entry pointing the name at the machine. A worked example of this pattern (mkcert setup, Spring Boot reading PEM files directly, Angular dev server over HTTPS with a same-origin proxy) is in `~/certs/davidharris.net/` (`README.md`, `CONFIGURATION.md`, `setup-local-cert.sh`) on the Linux machine; it was made for `davidharris.net`, so regenerate for `audioml.org`. On Windows, regenerate with a new local mkcert CA; never copy the mkcert root key or commit any `*.pem`.
+
+**The `audioml.org` certificate** (checked 2026-12-06): ACM, us-east-1, account 476890801645, ARN `arn:aws:acm:us-east-1:476890801645:certificate/977fcac5-b684-4c51-b010-43f0f18d4224`. It covers `audioml.org` only (no `www`, no wildcard), RSA-2048, server authentication only, DNS-validated. **It is exportable** (`Export: ENABLED`, not yet exported), so it can also be installed outside AWS, e.g. on the Windows machine for local HTTPS in place of mkcert. It is not in use (no load balancers exist in the account), and ACM reports `RenewalEligibility: INELIGIBLE`. **It expires 2027-01-09**, so it must be renewed or replaced before then. The Terraform project that last used it, with the Route 53 zone, is `~/dev/audioml/audioml.org` on the Linux machine (github.com/fazuskazoo/audioml.org); read its `CLAUDE.md` before touching AWS. The AWS CLI's default profile (`melody`) is the one for `audioml.org`.
+
+Defense in depth, by layer:
+
+| Layer | AWS provides | The app must still do |
+|---|---|---|
+| Network edge | ACM certificate on the load balancer, WAF with rate-based rules on login, Shield | HSTS; trust the load balancer's forwarded headers |
+| Client certificates | Load balancer mutual TLS (trust store, revocation list, certificate header) | Accept the header only from the load balancer; map the certificate identity to a user; never treat it as a role |
+| Browser / Angular | — | Strict CSP; no `bypassSecurityTrust*`; no tokens in storage; CSRF cookie with Angular's built-in handling; route guards are UX only |
+| Session | Cognito: OIDC, MFA, hosted sign-in | BFF with PKCE, server-side tokens, cookie flags, idle and absolute timeouts |
+| API (Spring Security) | — | Deny by default; role checks from the matrix on endpoints and methods; object-level ownership checks (404 for others' records); Bean Validation on DTOs, never entities; single origin; non-revealing errors; JSON 401 for API calls; Actuator locked down |
+| Data | KMS encryption at rest, managed database | Parameterized JPA queries; least-privilege database accounts; audit log append-only through database grants |
+| Secrets | Secrets Manager with rotation, KMS | All secrets fresh, read at startup, none in config files |
+| Audit / monitoring | CloudTrail, CloudWatch alarms | Append-only app audit log fed by Spring Security's authentication and authorization events |
+| Supply chain / testing | Image scanning if containers are used | Maven/npm dependency scanning, SBOM, static and dynamic scanning, penetration test |
+
+Security tests: the role matrix as one parameterized test (role × endpoint → expected status), a test that fails if any mapped endpoint is missing from the matrix, a forged certificate header sent directly to Spring must be refused, a revoked certificate must be refused at the load balancer, a certificate for one staff member combined with another's Cognito sign-in must be refused, a staff route reached without a certificate must be refused, and the matrix is checked both at the API (the server refuses) and in the UI (the app hides what the role can't use).
+
+Open decisions: which hostname the modernized app uses, the apex `audioml.org`, which the current certificate covers, or a subdomain such as `repair.audioml.org`, which needs a new or extended ACM certificate; how to handle the 2027-01-09 expiry; whether the load balancer to app hop stays plain HTTP or is re-encrypted; whether the paper presents AWS as the reference implementation of standards-based security or commits to AWS; plain OpenSSL scripts versus `step-ca` (or AWS Private CA) for the mock user CA.
 
 ## Rules for conversion work
 
