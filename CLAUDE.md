@@ -8,7 +8,7 @@ There is no code yet: no build, lint or test commands exist. The repository hold
 
 - `Fidelity-First-Modernization.odt`: the white paper and the main source of truth for the method and the planned toolkit.
 - `Cover_Letter.odt`: a cover letter proposing the method. It claims the toolkit is built, tested and public, so it must not go out until that is true.
-- `Handoff Notes.odt`: status and next steps (fill the bracketed placeholders in both drafts, settle the cover letter's pending suggestions, re-export LibreOffice copies after editing).
+- `HandoffNotes.odt`: status and next steps (fill the bracketed placeholders in both drafts, settle the cover letter's pending suggestions, re-export LibreOffice copies after editing). It refers to a literature review and planning notes that are not in the repository.
 
 To read an `.odt` as plain text without LibreOffice:
 
