@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Generic model-layer characterization runner. Built twice per target:
+         net472   loads the legacy class library from a path at run time (-assembly);
+         net10.0  references the upgraded class library project given by
+                  -p:UpgradedProject=<path to .csproj>, so its NuGet dependencies resolve
+                  normally.
+       Both builds run the same scenario file through reflection and write the same
+       result format, so the outputs can be compared directly. Nothing in here is specific
+       to one application. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net472;net10.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Data" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="9.0.0" />
+    <ProjectReference Include="$(UpgradedProject)" Condition="'$(UpgradedProject)' != ''" />
+  </ItemGroup>
+
+</Project>

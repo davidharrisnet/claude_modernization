@@ -70,6 +70,51 @@ Field names in `smoke` match the **end** of the Web Forms control name
 - **Ports.** The IDE's port is in the `.sln` (`VWDPort`) or `.vs/config/applicationhost.config`;
   give the harness a different one.
 
+## Characterization and verification scripts
+
+| Script | Does |
+|---|---|
+| `Invoke-Characterization.ps1 -Target <dir> -Side legacy\|upgrade -OutDir <dir> [-Only <wildcard>] [-Instance X -PortOffset N] [-SourceRepo <dir>] [-SkipBuild]` | Runs every scenario under `tests/` against one side, each from a fresh snapshot restore and a fresh process; writes a recording folder |
+| `Start-UpgradeSite.ps1 -Target <dir> -Database <db>` | Publishes the upgraded web project into `work/sites/<label>`, rewrites its `App.config` connection string, runs it with `dotnet` |
+| `Invoke-Mutations.ps1 -Target <dir> -LegacyRecording <dir>` | Mutation testing from `mutations.json` on throw-away copies of the upgrade repo |
+
+Comparison, coverage and structure are stack-neutral: `tools/fidelity-harness`
+(`fidelity compare | coverage | structure | ui | dbdump`) and `tools/model-runner`.
+
+## Upgrade patterns (Web Forms on .NET Framework -> ASP.NET Core MVC on .NET)
+
+Proven on master-antique-repair (every pattern here passed the locked tests).
+
+| Legacy construct | Upgrade |
+|---|---|
+| Class library (domain, EF6, Identity 2) | Same sources, SDK-style project on `net10.0`, `GenerateAssemblyInfo=false`, same package versions. EF6 6.4+ and Identity 2.2.x run on .NET through the compatibility shim (NU1701) |
+| `.aspx` + code-behind | One controller per page (`[Route("Page")]`, one action accepting GET and POST); GET = first load, POST = postback; handler methods keep their names and become private methods called from the action |
+| Several small pages in one folder (`Account/*`) | One controller, one action per page |
+| `Site.master` code-behind | A `PageController : Controller` base (IsPostBack, `__EVENTTARGET` dispatch, posted values, anti-XSRF check, LoginStatus log-off) |
+| `Site.master` markup | `_Layout.cshtml` with one `<form method="post" action="<current URL>">` around the body, the legacy `__doPostBack` inline script and `WebForms.js` |
+| Server controls | Same HTML: same element ids (`MainContent_X`), same visible text; input `name`s may be plain (`X`) since the browser never shows them |
+| Validators | Same unobtrusive `data-val-*` spans + legacy `WebUIValidation.js` (self-initializing from the attributes) + the validators' server rules for `IsValid` |
+| `asp:Button` with validators | `onclick="WebForm_DoPostBackWithOptions(...)"` exactly as rendered, form `onsubmit="return WebForm_OnSubmit()"` only on pages with validators |
+| GridView `RowCommand` | Submit button named `Command$Argument` |
+| GridView paging | `__doPostBack('Grid','Page$N')` links rendered with GridView's NumericFirstLast algorithm; page index/size in a small page-state field |
+| `AutoPostBack` drop-down | `onchange="setTimeout('__doPostBack(\'Name\',\'\')', 0)"` |
+| `UpdatePanel` (UpdateMode=Always) | `Scripts/UpdatePanel.js`: background POST from inside a panel, replace every panel's content and the hidden state fields, set `document.title` to the bare page title (ScriptManager did), leave the rest of the page stale exactly as an async postback did |
+| ViewState that matters (literal texts, grid page, panel contents) | A `__PAGESTATE` hidden field (base64 JSON) holding only display state; data is re-read |
+| Response.Redirect (ends the request) | `return Redirect(...)` or set the redirect and return an empty result |
+| `HttpContext.Current` | A static `IHttpContextAccessor` set once in `Program.cs` |
+| OWIN cookie auth + `CreatePerOwinContext` + `SignInManager` | ASP.NET Core cookie auth with the same cookie name/flags; per-request objects in `HttpContext.Items`; `UserManager.CreateIdentity` + `HttpContext.SignInAsync` |
+| `DataProtectorTokenProvider` (reset tokens) | Same provider, fed by ASP.NET Core Data Protection through a 10-line OWIN `IDataProtector` adapter |
+| FriendlyUrls (AutoRedirectMode.Permanent) | Attribute routes + middleware: `Page.aspx` -> 301 `/Page` (query kept) for known pages |
+| `httpErrors` 404 / `Application_Error` | `MapFallback` redirect to `/` |
+| `Application_BeginRequest` | Middleware in `Program.cs` |
+| Bundling | Direct `<script>`/`<link>` tags to the same files |
+| `Web.config` connection strings / EF section | `App.config` (published as `<App>.dll.config`), read by EF6 via `System.Configuration.ConfigurationManager` |
+| ADO.NET providers in machine.config | `DbProviderFactories.RegisterFactory("System.Data.SqlClient", ...)` at startup (web app, consoles, test runners) |
+| `|DataDirectory|` | `AppDomain.SetData("DataDirectory", <content root>\App_Data)` |
+| Culture formatting | `System.Globalization.UseNls=true` (.NET defaults to ICU) |
+| `ArgumentException.Message` shown to users | Rebuild the .NET Framework text where shown (`msg + NewLine + "Parameter name: x"`) |
+| Console apps run by scripts | `dotnet build` / `dotnet <dll>` (an apphost needs the runtime in the default location or `DOTNET_ROOT`) |
+
 ## Known pitfalls
 
 - MSBuild for .NET Framework comes from Visual Studio / Build Tools, not the .NET SDK; it is
@@ -87,3 +132,16 @@ Field names in `smoke` match the **end** of the Web Forms control name
   relative to "now" (including seed data placed relative to the seed time).
 - Role guards often redirect to the login page rather than returning 403; record what the
   legacy app does, do not assume.
+- Razor tag helpers are not registered unless `_ViewImports` adds them; `<partial>` then
+  renders as an unknown element. Use `Html.PartialAsync` (or register tag helpers knowing they
+  also rewrite `<form>` and `<a>`).
+- Web Forms grids bind inside the service's `using` block, so lazy loading works; Razor renders
+  after the action returns. Copy what the view needs (comments, names) into row models first.
+- UpdatePanel quirks users can see: content outside the panels stays as it was (e.g. a
+  drop-down outside a panel keeps its old items until the next full postback), and the
+  browser title loses the master page suffix after the first partial postback.
+- Driving partial postbacks in a browser: wait for background (XHR/fetch) requests to drain;
+  Playwright's network-idle state does not cover requests made after the page loaded.
+- Literal Text set in code persists across postbacks (ViewState); a message shown after one
+  action stays visible after the next unless the handler clears it.
+- `double.ToString("R")` differs between .NET Framework and .NET; use `G17` when comparing.

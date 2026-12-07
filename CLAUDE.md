@@ -27,13 +27,13 @@ Web Forms does not exist in modern .NET, so the Windows upgrade rebuilds the UI 
 1. **V1, Iteration 1, Windows upgrade:** the legacy app upgraded to ASP.NET Core MVC in the upgrade repo. It focuses only on the upgrade; **security stays the same.** Security is deliberately not upgraded or improved in this part, and the modern security design below does not touch it.
 2. **V1, Iteration 1, Spring/Angular conversion:** the upgraded app converted into the Spring and Angular repos, with the new security (see "Security stage").
 
-In the Windows upgrade, the upgraded app keeps the existing users and their ASP.NET Identity 2 password hashes, which ASP.NET Core Identity reads, so existing logins keep working and the recorded login tests pass unchanged. Roles and authorization rules carry over as they are. Stored hashes stay in the Identity 2 format: ASP.NET Core Identity's default rewrite of old hashes on login is turned off (Identity v2 compatibility mode), so security data is unchanged. The paper's security fresh start (modern identity provider, forced password reset, new secrets) belongs to the Spring/Angular conversion, not the Windows upgrade.
+In the Windows upgrade, the upgraded app keeps the existing users and their ASP.NET Identity 2 password hashes, so existing logins keep working and the recorded login tests pass unchanged. Roles and authorization rules carry over as they are. As built (2026-12-06), the upgrade keeps **ASP.NET Identity 2.2.2 itself** (its `UserManager`, hasher, validators, lockout and reset tokens run on .NET 10 through the compatibility shim) rather than ASP.NET Core Identity in V2-compatibility mode: more literal, and hashes stay in the Identity 2 format by construction (the tests check the format byte). Only the OWIN plumbing changed (ASP.NET Core cookie auth with the same cookie, Core Data Protection behind the reset-token provider); see `targets/master-antique-repair/decisions.md`. The paper's security fresh start (modern identity provider, forced password reset, new secrets) belongs to the Spring/Angular conversion, not the Windows upgrade.
 
 All earlier modernization attempts in other sibling folders (`claude_modernization_beta`, `legacy_modernization`, `master-antique-repair-claude`; on the Windows machine, `../claude_modernization-beta` and `../master-antique-repair-modern-beta`) are set aside. V1 starts over from the paper; do not use them as references.
 
 Windows upgrade decisions made (2026-12-06):
 - **Target .NET version:** .NET 10 (LTS). SDK 10.0.404 is installed per-user at `%LOCALAPPDATA%\Microsoft\dotnet` (via `dotnet-install.ps1`, since `winget` is not available); it is not on PATH, so call `dotnet.exe` by full path or add it.
-- **Data layer:** keep EF6 6.5.1, the most literal option. `RepairShopContext`, the mappings and the migrations carry over; ASP.NET Core Identity gets a small EF6-backed user store. EF Core, if ever, is a separate, labeled step.
+- **Data layer:** keep EF6 6.5.1, the most literal option. `RepairShopContext`, the mappings and the migrations carry over unchanged, with Identity 2.2.2's own EF6 user store. EF Core, if ever, is a separate, labeled step.
 - **Order of work:** readiness, then inventory and characterization tests (the paper's order), then translation.
 - **URLs:** keep the legacy FriendlyUrls paths (`/CustomerView`, `/Account/Login`, `/TicketDetailView?id=…`) via attribute routes, so recorded scenarios replay unchanged.
 - **Validation and evaluation follow the paper's proof architecture** ("Proving fidelity" and "Case study and evaluation" in the `.odt`; applied in `MODERNIZATION.md`). Characterization tests per layer, each recorded from the legacy app and locked, both apps starting from copies of one seeded snapshot: **model** (the same service calls run by a .NET Framework runner against the legacy data library and a .NET 10 runner against the upgraded one; return values, exceptions, database afterwards), **controller** (the same HTTP requests and form posts; status, redirect, errors, page data and actions, database), **view** (Playwright on Edge by element `id`, since the MVC views keep the legacy rendered `id`s; content and actions, screenshots for review only), **security** (role-by-page matrix, unchanged rules), **configuration** (each behavior-changing setting). Values that differ every run are listed in one reviewed mask file; two legacy runs must match. A gate closes each layer: every mismatch is a defect (fix) or an accepted quirk (needs the user's decision, recorded without stopping other work). The verifier adds mutation testing, a structure check (each legacy public class/method has exactly one counterpart; anything new is on a reviewed list) and its own tests. The evaluation report gives the paper's measures: equivalence rate by layer and complexity, test coverage of the inventory, mutation score, defects vs quirks, verifier-only catches, failures by kind (omitted modules, missed rules, invented behavior), time/tokens/cost per unit, and the versions needed to reproduce. This app's tests, masks and golden files live under `targets/master-antique-repair/`.
@@ -81,9 +81,12 @@ Layout:
 |---|---|
 | `skills/<name>/SKILL.md` | Stack-neutral method: steps, rules, outputs. No platform commands |
 | `stacks/<stack>/PROFILE.md`, `stacks/<stack>/scripts/` | Everything specific to one legacy technology: probes, runtime scripts, known pitfalls. `aspnet-webforms` (Windows PowerShell 5.1) is the only stack so far |
+| `tools/fidelity-harness/` | Stack-neutral C# tool `fidelity`: `ui` (Playwright scenario recording), `dbdump`, `compare` (per-layer checks with the mask file), `coverage` (inventory ids vs tests), `structure` (Roslyn structure check) |
+| `tools/model-runner/` | Runs model-layer scenarios by reflection; built for net472 (legacy library by path) and net10.0 (upgraded project via `-p:UpgradedProject=`) |
 | `targets/<target>/target.json` | Everything specific to one app; names its `stack` |
-| `targets/<target>/readiness.md`, `decisions.md`, … | Generated reports and recorded decisions (committed) |
-| `targets/<target>/work/` | Database files, backups with password hashes, site copies, logs (gitignored, never commit) |
+| `targets/<target>/inventory.json`, `tests/`, `masks.json`, `structure-map.json`, `mutations.json` | The inventory, the locked characterization tests, the reviewed mask file, the reviewed structure map, the mutation list |
+| `targets/<target>/readiness.md`, `decisions.md`, `verification.md`, … | Generated reports and recorded decisions (committed) |
+| `targets/<target>/work/` | Database files, backups with password hashes, site copies, recordings, logs (gitignored, never commit) |
 
 Commands (run from the repo root in PowerShell):
 
@@ -95,7 +98,17 @@ Commands (run from the repo root in PowerShell):
 $db = .\stacks\aspnet-webforms\scripts\Restore-Snapshot.ps1 -Target .\targets\master-antique-repair -Name legacy
 .\stacks\aspnet-webforms\scripts\Start-LegacySite.ps1 -Target .\targets\master-antique-repair -Database $db   # http://localhost:57990
 .\stacks\aspnet-webforms\scripts\Stop-Site.ps1 -Target .\targets\master-antique-repair
+# Characterization tests: record a side (each scenario from a fresh restore), then compare
+.\stacks\aspnet-webforms\scripts\Invoke-Characterization.ps1 -Target .\targets\master-antique-repair -Side legacy -OutDir .\targets\master-antique-repair\work\rec\legacy-A [-Only "u0*"] [-Instance A -PortOffset 10]
+.\stacks\aspnet-webforms\scripts\Invoke-Characterization.ps1 -Target .\targets\master-antique-repair -Side upgrade -OutDir .\targets\master-antique-repair\work\rec\upgrade-A
+$f = ".\targets\master-antique-repair\work\harness\fidelity.dll"   # built by Invoke-Characterization
+dotnet $f compare -scenarios .\targets\master-antique-repair\tests -legacy <rec> -upgrade <rec> -masks .\targets\master-antique-repair\masks.json -out cmp.json [-only "u1*"]
+dotnet $f coverage -inventory .\targets\master-antique-repair\inventory.json -scenarios .\targets\master-antique-repair\tests -out coverage.json
+dotnet $f structure -legacy ..\master-antique-repair\MasterAntiqueRepair -upgrade ..\master-antique-repair-upgrade\MasterAntiqueRepair -map .\targets\master-antique-repair\structure-map.json -out structure.json
+.\stacks\aspnet-webforms\scripts\Invoke-Mutations.ps1 -Target .\targets\master-antique-repair -LegacyRecording <rec>
 ```
+
+`dotnet` here is the .NET 10 SDK at `%LOCALAPPDATA%\Microsoft\dotnet\dotnet.exe` (not on PATH). The UI tests regenerate from `targets/master-antique-repair/tests/generate-ui.js` (node). Two legacy recordings must compare 100% equal before upgraded results mean anything.
 
 Every database the stack scripts create, restore or drop must be named `harness_*`; the guard is in `Common.ps1`. Never weaken it.
 
@@ -105,7 +118,7 @@ The paper's deliverables map onto the repositories above:
 2. A toolkit of Claude Code skills, run by specialist subagents under one orchestrator, shipped as a plugin from this repo: manifest at `.claude-plugin/plugin.json`, one `skills/<name>/SKILL.md` per skill, with this repo also serving as a marketplace through `.claude-plugin/marketplace.json`. The plan is to build and test the skills in the project first, load them with the plugin-dir flag, and package them only once they work.
 3. A step-by-step guide and an evaluation method that produce comparable measurements across projects.
 
-Skills built: **readiness** (`skills/readiness/`, proven READY on master-antique-repair). Planned: inventory (including scans for nondeterminism, upgrade blockers and the rendered page contract, a complexity rating per feature, and a structure extract), testing (characterization tests per layer), model, controller, view, security, configuration and secrets, verification (mutation testing, structure check, independent tests), and reporting (progress view plus the evaluation report with the paper's measures). Whether testing and verification are one skill or two is still open.
+Skills built and used on master-antique-repair's Windows upgrade: **readiness**, **inventory**, **characterization-tests**, **upgrade** (layer order, translation rules, gates; the Web Forms -> MVC patterns are in `stacks/aspnet-webforms/PROFILE.md`), **verification** (re-run, mutation testing, structure check, independent tests) and **reporting** (progress view and the paper's measures). Testing and verification are two skills, so that the verifier never runs the generator's own procedure. Still planned for the Spring/Angular conversion: security (fresh start), configuration and secrets, and the per-layer model/controller/view conversion skills for that stack. The upgrade's results are in `UPGRADE.md`.
 
 ## Architecture of the method (applies across all future code)
 

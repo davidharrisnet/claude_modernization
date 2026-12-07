@@ -24,7 +24,9 @@ param(
     [Parameter(Mandatory = $true)][string]$Target,
     [Parameter(Mandatory = $true)][string]$Database,
     [string]$Label = "legacy",
-    [int]$Port = 0
+    [int]$Port = 0,
+    # Reuse the site copy from an earlier start (same database): only start IIS Express.
+    [switch]$SkipPrepare
 )
 
 . (Join-Path $PSScriptRoot "Common.ps1")
@@ -40,6 +42,8 @@ if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyCon
 # 1. Copy the site.
 $source = Resolve-TargetPath $cfg.LegacyRepoPath $cfg.legacy.siteDir
 $copy = Join-Path (Join-Path $cfg.WorkDir "sites") $Label
+if ($SkipPrepare -and -not (Test-Path (Join-Path $copy "Web.config"))) { $SkipPrepare = $false }
+if (-not $SkipPrepare) {
 New-Item -ItemType Directory -Force $copy | Out-Null
 $exclude = @($cfg.legacy.excludeDirs | ForEach-Object { Join-Path $source $_ })
 & robocopy $source $copy /MIR /NFL /NDL /NJH /NJS /NP /XD @exclude | Out-Null
@@ -79,6 +83,7 @@ $node = $xml.configuration.connectionStrings.add | Where-Object { $_.name -eq $c
 if (-not $node) { throw "Connection string '$($cfg.legacy.connectionStringName)' not found in $webConfig." }
 $node.connectionString = Expand-Template $cfg.database.connectionStringTemplate @{ server = $cfg.database.server; database = $Database }
 $xml.Save($webConfig)
+}
 
 # 4. Start IIS Express.
 $logOut = Join-Path (Split-Path $statePath) "$Label.out.log"

@@ -22,7 +22,23 @@ function Read-TargetConfig {
     $cfg | Add-Member -NotePropertyName TargetDir -NotePropertyValue $targetDir
     $cfg | Add-Member -NotePropertyName WorkDir -NotePropertyValue (Join-Path $targetDir "work")
     $cfg | Add-Member -NotePropertyName LegacyRepoPath -NotePropertyValue (Resolve-TargetPath $targetDir $cfg.legacy.repo)
+    if ($cfg.upgrade -and $cfg.upgrade.repo) {
+        $cfg | Add-Member -NotePropertyName UpgradeRepoPath -NotePropertyValue (Resolve-TargetPath $targetDir $cfg.upgrade.repo)
+    }
+    $cfg | Add-Member -NotePropertyName FrameworkRoot -NotePropertyValue ([System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\..\..")))
     return $cfg
+}
+
+function Get-DotnetPath {
+    # The .NET SDK used for the upgraded app and the framework's own tools.
+    param($Config)
+    if ($Config.toolchain -and $Config.toolchain.dotnet) {
+        $p = [Environment]::ExpandEnvironmentVariables($Config.toolchain.dotnet)
+        if (Test-Path $p) { return $p }
+    }
+    $c = Get-Command dotnet.exe -ErrorAction SilentlyContinue
+    if ($c) { return $c.Source }
+    throw "dotnet not found (set toolchain.dotnet in target.json)."
 }
 
 function Resolve-TargetPath {
