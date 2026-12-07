@@ -1,0 +1,3 @@
+# Per-target scratch output of the validation harness: database files, backups (they hold
+# password hashes), site copies, process state and logs.
+targets/*/work/

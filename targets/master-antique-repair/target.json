@@ -1,0 +1,21 @@
+{
+  "name": "master-antique-repair",
+  "legacy": {
+    "repo": "../../../master-antique-repair",
+    "siteDir": "MasterAntiqueRepair/MasterAntiqueRepair",
+    "excludeDirs": ["App_Data", "obj"],
+    "buildCommand": "make build",
+    "connectionStringName": "DefaultConnection",
+    "iisExpress": "C:\\Program Files\\IIS Express\\iisexpress.exe",
+    "port": 57990,
+    "readyPath": "/Account/Login"
+  },
+  "database": {
+    "server": "(localdb)\\MSSQLLocalDB",
+    "namePrefix": "harness_mar",
+    "seedCommand": "powershell -NoProfile -ExecutionPolicy Bypass -File Scripts\\Seed-RegressionData.ps1 -Database {database} -AppDataPath \"{dataDir}\"",
+    "pathPrepend": ["C:\\Program Files (x86)\\Microsoft Visual Studio\\2017\\Community\\MSBuild\\15.0\\Bin"],
+    "connectionStringTemplate": "Data Source={server};Initial Catalog={database};Integrated Security=SSPI",
+    "workingDatabase": "aspnet-MasterAntiqueRepair-e93a6129-7f74-4486-97e8-8d4ab1a709b4"
+  }
+}

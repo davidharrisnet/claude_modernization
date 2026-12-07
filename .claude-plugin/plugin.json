@@ -1,0 +1,6 @@
+{
+  "name": "fidelity-first-modernization",
+  "version": "0.1.0",
+  "description": "Skills and agents for modernizing legacy applications with the legacy system as the oracle: inventory, characterization tests, layer-by-layer translation and independent verification.",
+  "author": { "name": "David Harris" }
+}
