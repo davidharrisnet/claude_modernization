@@ -12,7 +12,7 @@
        provenance (legacy commit, time), and drops the seed catalog again.
 
 .EXAMPLE
-    .\New-Snapshot.ps1 -Target ..\..\..\targets\master-antique-repair
+    .\New-Snapshot.ps1 -Target .\targets\master-antique-repair
 #>
 [CmdletBinding()]
 param(
@@ -39,6 +39,9 @@ $command = Expand-Template $cfg.database.seedCommand $values
 
 $oldPath = $env:PATH
 try {
+    # Legacy seed tooling often calls msbuild by bare name; put the discovered one on PATH.
+    $msbuild = Find-MSBuild $cfg
+    if ($msbuild) { $env:PATH = "$(Split-Path $msbuild);$env:PATH" }
     foreach ($p in @($cfg.database.pathPrepend)) { if ($p) { $env:PATH = "$p;$env:PATH" } }
     Push-Location $cfg.LegacyRepoPath
     Write-Host "Seeding '$seedDb': $command"

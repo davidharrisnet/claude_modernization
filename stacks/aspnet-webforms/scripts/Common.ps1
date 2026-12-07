@@ -31,6 +31,26 @@ function Resolve-TargetPath {
     return [System.IO.Path]::GetFullPath((Join-Path $Base $Path))
 }
 
+function Find-MSBuild {
+    # The legacy (.NET Framework) MSBuild: config override first, then PATH, then vswhere.
+    param($Config)
+    if ($Config -and $Config.toolchain -and $Config.toolchain.msbuild -and (Test-Path $Config.toolchain.msbuild)) { return $Config.toolchain.msbuild }
+    $onPath = Get-Command msbuild.exe -ErrorAction SilentlyContinue
+    if ($onPath) { return $onPath.Source }
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+    if (Test-Path $vswhere) {
+        $found = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find "MSBuild\**\Bin\MSBuild.exe" | Select-Object -First 1
+        if ($found) { return $found }
+    }
+    return $null
+}
+
+function Get-IisExpressPath {
+    param($Config)
+    if ($Config.legacy.iisExpress) { return $Config.legacy.iisExpress }
+    return Join-Path $env:ProgramFiles "IIS Express\iisexpress.exe"
+}
+
 function Expand-Template {
     # Replaces {name} placeholders with values from a hashtable.
     param([string]$Template, [hashtable]$Values)

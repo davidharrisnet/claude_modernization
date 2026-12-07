@@ -34,7 +34,7 @@ All earlier modernization attempts in other sibling folders (`claude_modernizati
 Windows upgrade decisions made (2026-12-06):
 - **Target .NET version:** .NET 10 (LTS). SDK 10.0.404 is installed per-user at `%LOCALAPPDATA%\Microsoft\dotnet` (via `dotnet-install.ps1`, since `winget` is not available); it is not on PATH, so call `dotnet.exe` by full path or add it.
 - **Data layer:** keep EF6 6.5.1, the most literal option. `RepairShopContext`, the mappings and the migrations carry over; ASP.NET Core Identity gets a small EF6-backed user store. EF Core, if ever, is a separate, labeled step.
-- **Order of work:** inventory and characterization tests first (the paper's order), then translation.
+- **Order of work:** readiness, then inventory and characterization tests (the paper's order), then translation.
 - **URLs:** keep the legacy FriendlyUrls paths (`/CustomerView`, `/Account/Login`, `/TicketDetailView?id=…`) via attribute routes, so recorded scenarios replay unchanged.
 - **Validation:** a side-by-side differential harness in this repo (generic engine; this app's scenarios, masks and golden files under `targets/master-antique-repair/`). Both apps run against copies of one seeded database backup; one Playwright script per scenario (Edge channel) drives both by element `id` (the MVC views keep the legacy rendered `id`s); each step captures URL/status/redirect, a normalized page model, cookies and a full database dump; legacy results are locked as golden files, and anything excluded from comparison is listed in one reviewed mask file.
 
@@ -52,7 +52,7 @@ Work is moving from Linux to Windows. The legacy app runs only on Windows: it ne
 
 ## Documents in this repo
 
-There is no toolkit code yet, so no build, lint or test commands exist. The repository holds three LibreOffice drafts in `docs/`:
+`MODERNIZATION.md` at the repo root is the human-readable account of the process (readiness, then the upgrade) and what has been proven so far; keep it current when a phase changes. The repository also holds three LibreOffice drafts in `docs/`:
 
 - `Fidelity-First-Modernization.odt`: the white paper and the main source of truth for the method and the planned toolkit.
 - `Cover_Letter.odt`: a cover letter proposing the method. It claims the toolkit is built, tested and public, so it must not go out until that is true.
@@ -73,6 +73,31 @@ The drafts contain placeholders like `[X]%`, `[Name]` and `[To fill: ...]`. Neve
 - Skills, agents, the harness and scripts must stay generic: no hard-coded app names, paths, ports, page names, roles, connection strings or seed scripts. Anything app-specific comes from a per-target configuration.
 - Everything specific to one target (its config, inventory output, scenarios, mask file, golden results, reports) lives under `targets/<target-name>/`, e.g. `targets/master-antique-repair/`. Applying the framework to a new project means adding a new `targets/` folder, not editing the toolkit.
 - When something learned from this target looks generally useful, put the general rule in the toolkit and the specific values in the target's config.
+- **Never write into a legacy repo.** Run the legacy app from a copy and build into the target's `work/` folder. (The `Makefile` in `master-antique-repair` was added at the user's request for manual use; the framework does not depend on it.)
+
+Layout:
+
+| Path | Holds |
+|---|---|
+| `skills/<name>/SKILL.md` | Stack-neutral method: steps, rules, outputs. No platform commands |
+| `stacks/<stack>/PROFILE.md`, `stacks/<stack>/scripts/` | Everything specific to one legacy technology: probes, runtime scripts, known pitfalls. `aspnet-webforms` (Windows PowerShell 5.1) is the only stack so far |
+| `targets/<target>/target.json` | Everything specific to one app; names its `stack` |
+| `targets/<target>/readiness.md`, `decisions.md`, … | Generated reports and recorded decisions (committed) |
+| `targets/<target>/work/` | Database files, backups with password hashes, site copies, logs (gitignored, never commit) |
+
+Commands (run from the repo root in PowerShell):
+
+```powershell
+# Whole readiness gate; writes targets\<t>\readiness.md; exit 0 READY, 1 BLOCKED
+.\stacks\aspnet-webforms\scripts\Invoke-Readiness.ps1 -Target .\targets\master-antique-repair [-ReuseSnapshot]
+# Pieces, for driving the legacy app by hand
+.\stacks\aspnet-webforms\scripts\Test-Toolchain.ps1 -Target .\targets\master-antique-repair | Format-Table
+$db = .\stacks\aspnet-webforms\scripts\Restore-Snapshot.ps1 -Target .\targets\master-antique-repair -Name legacy
+.\stacks\aspnet-webforms\scripts\Start-LegacySite.ps1 -Target .\targets\master-antique-repair -Database $db   # http://localhost:57990
+.\stacks\aspnet-webforms\scripts\Stop-Site.ps1 -Target .\targets\master-antique-repair
+```
+
+Every database the stack scripts create, restore or drop must be named `harness_*`; the guard is in `Common.ps1`. Never weaken it.
 
 The paper's deliverables map onto the repositories above:
 
@@ -80,7 +105,7 @@ The paper's deliverables map onto the repositories above:
 2. A toolkit of Claude Code skills, run by specialist subagents under one orchestrator, shipped as a plugin from this repo: manifest at `.claude-plugin/plugin.json`, one `skills/<name>/SKILL.md` per skill, with this repo also serving as a marketplace through `.claude-plugin/marketplace.json`. The plan is to build and test the skills in the project first, load them with the plugin-dir flag, and package them only once they work.
 3. A step-by-step guide and an evaluation method that produce comparable measurements across projects.
 
-Planned skills: inventory, testing (characterization tests), model, controller, view, security, configuration and secrets, verification, and reporting. Whether testing and verification are one skill or two is still open.
+Skills built: **readiness** (`skills/readiness/`, proven READY on master-antique-repair). Planned: inventory (including scans for nondeterminism, upgrade blockers and the rendered page contract), testing (characterization tests), model, controller, view, security, configuration and secrets, verification, and reporting. Whether testing and verification are one skill or two is still open.
 
 ## Architecture of the method (applies across all future code)
 
@@ -88,7 +113,8 @@ Planned skills: inventory, testing (characterization tests), model, controller, 
 - **Order of work, from known to unknown:** database (proven by exact data match), then business rules and controller contract (characterization tests), then Web Forms code-behind (tests plus review), then the view (visual comparison, loosest tolerance). Security and "everything else" run as separate tracks.
 - **One owner agent per layer** analyzes the legacy code, records tests, then modernizes. A **separate verifier agent** in a fresh context runs the locked tests, checks that they really assert something (mutation testing), and writes independent tests on the riskiest layers. No agent grades its own work.
 - **Every handoff ends in an artifact on disk**, such as the inventory catalogue, a test suite or a pass/fail report. The reporting skill gathers these into one progress view (not started / in progress / passed gate / needs decision).
-- **Inventory first.** It produces a machine-readable catalogue of pages, code-behind, DB calls, config values (from web.config/app.config, transforms, `ConfigurationManager` reads and DB tables, each with a sensitivity flag) and integrations. Every later step works from it, because the main failure mode is omission (missed modules and implicit rules).
+- **Readiness before everything.** The legacy app must build, seed and run outside its IDE, from a copy, against a restorable harness database, with the target toolchain installed (`skills/readiness`). Nothing downstream is trusted until its report says READY.
+- **Inventory first (after readiness).** It produces a machine-readable catalogue of pages, code-behind, DB calls, config values (from web.config/app.config, transforms, `ConfigurationManager` reads and DB tables, each with a sensitivity flag) and integrations. Every later step works from it, because the main failure mode is omission (missed modules and implicit rules).
 - **Deterministic extraction where possible:** a Roslyn-based script for class and dependency structure (emitting PlantUML/Mermaid), a simple parser for markup controls and event bindings, and a versioned C#→Java conversion table as the authority. An unmapped construct is flagged and the tool stops. Threading semantics (lock reentrancy, memory model, thread pools) are flagged for human review.
 - **Security is re-architected, not translated:** a modern spec (e.g. OIDC + Spring Security), a role-by-permission matrix mined from the legacy app as the test target, a forced password reset (no hash porting), and fresh secrets in a secrets manager. This is the target for the later security stage; The Windows upgrade deliberately keeps the existing hashes (see above).
 - **Out of scope:** cloud migration, which is deferred to a second paper.

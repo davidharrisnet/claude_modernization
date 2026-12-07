@@ -8,7 +8,7 @@
     from byte-identical data. Prints the database name.
 
 .EXAMPLE
-    .\Restore-Snapshot.ps1 -Target ..\..\..\targets\master-antique-repair -Name legacy
+    .\Restore-Snapshot.ps1 -Target .\targets\master-antique-repair -Name legacy
 #>
 [CmdletBinding()]
 param(
