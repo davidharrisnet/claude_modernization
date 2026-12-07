@@ -8,11 +8,13 @@ V1 is the first iteration of the paper's method. The work is split across five s
 
 | Repo | GitHub | Role |
 |---|---|---|
-| `claude_modernization` (this repo) | davidharrisnet/claude_modernization | The paper, the plan, and the toolkit: the plugin, skills, agents, verifier and reporting that act on the other repos |
+| `claude_modernization` (this repo) | davidharrisnet/claude_modernization | The paper, the plan, and the toolkit: the plugin, skills, agents, verifier and reporting that act on the other repos. Everything used *to* upgrade the legacy app lives here, including the validation harness, the scenarios and the recorded (golden) results. It is a reusable framework (see "The toolkit") |
 | `../master-antique-repair` | davidharrisnet/master-antique-repair | The legacy app (ASP.NET Web Forms 4.7.2, C#, SQL Server, ASP.NET Identity). The source of truth for behavior, and the public V1 repo |
-| `../master-antique-repair-upgrade` | davidharrisnet/master-antique-repair-upgrade | Windows upgrade (step 1): the legacy app upgraded from .NET Framework 4.7.2 to modern .NET on Windows as ASP.NET Core MVC, behavior unchanged (README only so far) |
+| `../master-antique-repair-upgrade` | davidharrisnet/master-antique-repair-upgrade | Windows upgrade (step 1): the legacy app upgraded from .NET Framework 4.7.2 to modern .NET on Windows as ASP.NET Core MVC, behavior unchanged. It holds **only the upgraded app**: no skills, agents, harness, scenarios or golden files (README only so far) |
 | `../master-antique-repair-spring` | davidharrisnet/master-antique-repair-spring | Spring/Angular conversion (step 2), back end: the upgraded app converted to Java 21, Spring Boot 4 (README only so far) |
 | `../master-antique-repair-angular` | davidharrisnet/master-antique-repair-angular | Spring/Angular conversion (step 2), front end: the upgraded app's UI converted to Angular (empty so far) |
+
+On the Windows machine the repos live under `C:\Users\Bilbo\Documents\dev\aspnet\`, so the legacy app is `C:\Users\Bilbo\Documents\dev\aspnet\master-antique-repair`. The Spring and Angular repos are not cloned there yet; only this repo, the legacy repo and the upgrade repo exist as siblings.
 
 The legacy app is a repair-shop tracker. It has three roles (Customer, Employee, Manager), a `User` hierarchy mapped as table-per-hierarchy, `Ticket` (SUBMITTED → INPROGRESS → COMPLETED), add-only `Comment`, and an append-only `AuditLog`. Its own `README.md` and `CLAUDE.md` describe it in full; read them rather than relying on a summary here.
 
@@ -27,18 +29,26 @@ Web Forms does not exist in modern .NET, so the Windows upgrade rebuilds the UI 
 
 In the Windows upgrade, the upgraded app keeps the existing users and their ASP.NET Identity 2 password hashes, which ASP.NET Core Identity reads, so existing logins keep working and the recorded login tests pass unchanged. Roles and authorization rules carry over as they are. Stored hashes stay in the Identity 2 format: ASP.NET Core Identity's default rewrite of old hashes on login is turned off (Identity v2 compatibility mode), so security data is unchanged. The paper's security fresh start (modern identity provider, forced password reset, new secrets) belongs to the Spring/Angular conversion, not the Windows upgrade.
 
-All earlier modernization attempts in other sibling folders (`claude_modernization_beta`, `legacy_modernization`, `master-antique-repair-claude`) are set aside. V1 starts over from the paper; do not use them as references.
+All earlier modernization attempts in other sibling folders (`claude_modernization_beta`, `legacy_modernization`, `master-antique-repair-claude`; on the Windows machine, `../claude_modernization-beta` and `../master-antique-repair-modern-beta`) are set aside. V1 starts over from the paper; do not use them as references.
 
-Windows upgrade decisions still open (discussed, not yet made):
-- **Target .NET version:** .NET 10 (LTS) was recommended.
-- **EF6 or EF Core:** EF 6.4+ runs on modern .NET, so keeping EF6 is the most literal option; EF Core changes query translation, lazy loading and table-per-hierarchy details and could be a separate, labeled step.
-- **Freezing the legacy repo:** a tag such as `v1-baseline` on `db40440` was recommended, so every recorded test cites one fixed reference.
+Windows upgrade decisions made (2026-12-06):
+- **Target .NET version:** .NET 10 (LTS). SDK 10.0.404 is installed per-user at `%LOCALAPPDATA%\Microsoft\dotnet` (via `dotnet-install.ps1`, since `winget` is not available); it is not on PATH, so call `dotnet.exe` by full path or add it.
+- **Data layer:** keep EF6 6.5.1, the most literal option. `RepairShopContext`, the mappings and the migrations carry over; ASP.NET Core Identity gets a small EF6-backed user store. EF Core, if ever, is a separate, labeled step.
+- **Order of work:** inventory and characterization tests first (the paper's order), then translation.
+- **URLs:** keep the legacy FriendlyUrls paths (`/CustomerView`, `/Account/Login`, `/TicketDetailView?id=…`) via attribute routes, so recorded scenarios replay unchanged.
+- **Validation:** a side-by-side differential harness in this repo (generic engine; this app's scenarios, masks and golden files under `targets/master-antique-repair/`). Both apps run against copies of one seeded database backup; one Playwright script per scenario (Edge channel) drives both by element `id` (the MVC views keep the legacy rendered `id`s); each step captures URL/status/redirect, a normalized page model, cookies and a full database dump; legacy results are locked as golden files, and anything excluded from comparison is listed in one reviewed mask file.
+
+- **Postbacks:** match the legacy app exactly. A POST re-renders the page (200) where the legacy page re-renders, and redirects only where the legacy code calls `Response.Redirect`. Pages are compared on data and actions; screenshots are kept for review but do not fail the check.
+- **How the work is done:** every step runs through a skill or agent in this repo, built as it is needed and applied to `targets/master-antique-repair/`, so the result is the framework proven on a real app. The user asked for the upgrade to run to completion without review stops; secondary decisions are recorded in the target's decisions report.
+
+Windows upgrade decisions still open:
+- **Freezing the legacy repo:** a tag such as `v1-baseline` on `db40440` was recommended, so every recorded test cites one fixed reference. Note that the legacy repo's `main` has since moved past `db40440`: `79fff02` and `9cc3baf` add data-migration tooling (`Scripts/migration/*.ps1` with SQLite and MySQL dialects, `Scripts/dbmigrate.cmd`, `docs/DM*.md`) without changing the app itself. The repo also has older tags (`iteration-1`, `iteration-2`, `v1.0`–`v5.0`) from earlier attempts; none of them is the V1 baseline.
 - **Recording legacy behavior:** the default is the paper's approach, running the legacy app live on Windows against a database freshly built and seeded by its `Scripts/*.ps1`.
-- **What "unchanged" means:** URLs (keep `*.aspx`-style paths or not), postbacks becoming explicit form posts with redirects, and whether UI checks compare data and actions only or visuals too.
+- **What "unchanged" means (remaining parts):** postbacks becoming explicit form posts with redirects, and whether UI checks compare data and actions only or visuals too.
 
 ### Platform
 
-Work is moving from Linux to Windows. The legacy app runs only on Windows: it needs IIS or IIS Express, SQL Server and PowerShell (its `Scripts/*.ps1` create and seed the database). Recording characterization tests from the live legacy system therefore has to happen on Windows. How V1 records legacy behavior is still to be decided.
+Work is moving from Linux to Windows. The legacy app runs only on Windows: it needs IIS or IIS Express, SQL Server and PowerShell (its `Scripts/*.ps1` create and seed the database). Two facts from its `CLAUDE.md` matter for the upgrade: the web app is a classic ASP.NET **Website** project with no `.csproj` (defined by the `.sln`, helpers in `App_Code/`), with the domain model and the single EF6 `IdentityDbContext` (`RepairShopContext`) in the separate `MasterAntiqueRepairData` class library; and the database is SQL Server **LocalDB** (`(localdb)\MSSQLLocalDB`, `.mdf` under `App_Data/`). Recording characterization tests from the live legacy system therefore has to happen on Windows. How V1 records legacy behavior is still to be decided.
 
 ## Documents in this repo
 
@@ -48,7 +58,7 @@ There is no toolkit code yet, so no build, lint or test commands exist. The repo
 - `Cover_Letter.odt`: a cover letter proposing the method. It claims the toolkit is built, tested and public, so it must not go out until that is true.
 - `HandoffNotes.odt`: status and next steps (fill the bracketed placeholders in both drafts, settle the cover letter's pending suggestions, re-export LibreOffice copies after editing). It refers to a literature review and planning notes that are not in the repository.
 
-To read an `.odt` as plain text without LibreOffice:
+To read an `.odt` as plain text without LibreOffice (run it in Git Bash, which has `unzip`, not PowerShell):
 
 ```bash
 unzip -p "docs/Fidelity-First-Modernization.odt" content.xml | sed -e 's/<\/text:[ph]>/\n/g; s/<[^>]*>//g' | grep -v '^\s*$'
@@ -57,6 +67,12 @@ unzip -p "docs/Fidelity-First-Modernization.odt" content.xml | sed -e 's/<\/text
 The drafts contain placeholders like `[X]%`, `[Name]` and `[To fill: ...]`. Never invent figures, results or names to fill them.
 
 ## The toolkit (built in this repo)
+
+**This repo is a framework.** `master-antique-repair` is its first target, not its only one; the user will apply it to other legacy projects later. So:
+
+- Skills, agents, the harness and scripts must stay generic: no hard-coded app names, paths, ports, page names, roles, connection strings or seed scripts. Anything app-specific comes from a per-target configuration.
+- Everything specific to one target (its config, inventory output, scenarios, mask file, golden results, reports) lives under `targets/<target-name>/`, e.g. `targets/master-antique-repair/`. Applying the framework to a new project means adding a new `targets/` folder, not editing the toolkit.
+- When something learned from this target looks generally useful, put the general rule in the toolkit and the specific values in the target's config.
 
 The paper's deliverables map onto the repositories above:
 
