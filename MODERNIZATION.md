@@ -18,16 +18,26 @@ translation.
 That only works if we can run the legacy system reliably, repeatably and safely, which is
 why the process starts with readiness.
 
+The method, its proof architecture and its evaluation come from the white paper,
+`docs/Fidelity-First-Modernization.odt` ("Proving fidelity" and "Case study and evaluation").
+This document applies them to the first upgrade.
+
+Two terms are kept apart, as in the paper. **Validation** asks whether we built the right
+thing: does the new system behave as the old one did for its users? Characterization tests
+answer it. **Verification** asks whether we built it right: does the output match its
+specification, such as the class diagram and the rule that nothing is added? Structure checks
+answer it. A passing test suite alone is not the finished argument.
+
 ## The phases
 
 | # | Phase | What it produces | Status |
 |---|---|---|---|
 | 0 | **Readiness** | Proof the legacy app builds, seeds and runs under our control; `readiness.md` | **Done: READY** |
-| 1 | Inventory | Catalogue of pages, controls, events, role guards, database calls, config, integrations; scans for nondeterminism, upgrade blockers and the page contract | Next |
-| 2 | Characterization tests | Scenarios run against the legacy app, recorded and locked as golden results | Planned |
-| 3 | Upgrade (translation) | The ASP.NET Core MVC app in `master-antique-repair-upgrade`, built one small unit at a time | Planned |
-| 4 | Verification | An independent verifier replays the locked scenarios against the upgraded app and checks the checks | Planned |
-| 5 | Reporting | One progress and decisions view across phases | Planned |
+| 1 | Inventory | Catalogue of pages, controls, events, role guards, database calls, config, integrations; scans for nondeterminism, upgrade blockers and the page contract; each feature rated low, medium or high complexity | Next |
+| 2 | Characterization tests | Tests for each layer (model, controller, view, security, configuration), run against the legacy app, recorded and locked | Planned |
+| 3 | Upgrade, layer by layer | The ASP.NET Core MVC app in `master-antique-repair-upgrade`. Each layer is translated, then passes a gate before the next starts | Planned |
+| 4 | Verification | An independent verifier runs the locked tests, checks they assert something (mutation testing), runs the structure check and adds its own tests on the riskiest layers | Planned |
+| 5 | Evaluation and reporting | One progress view, and an evaluation report with the paper's measures | Planned |
 
 Each phase is a **skill** (a written method in `skills/`), carried out with the scripts of a
 **stack profile** (`stacks/aspnet-webforms/` for Web Forms on Windows), against one
@@ -114,7 +124,7 @@ against a throw-away database, see the commands in `stacks/aspnet-webforms/PROFI
 
 ---
 
-## Phases 1–4: The upgrade (to be built as skills)
+## Phases 1–5: The upgrade and its evaluation (to be built as skills)
 
 The upgrade turns the Web Forms app into an ASP.NET Core MVC app that behaves exactly the
 same. The new app lives in `master-antique-repair-upgrade`, which holds only that app; all
@@ -134,9 +144,14 @@ tooling, scenarios and recorded results stay in this repository.
 ### Inventory (phase 1)
 
 A machine-readable catalogue that every later step works from, because the main way
-modernizations fail is by missing something. Beyond pages, events, role guards, database
-calls, configuration and integrations, it will include three scans that readiness showed are
-needed:
+modernizations fail is by missing something (in the VB6 study the paper builds on, most
+errors were code the agent never found). It lists every page with its code-behind, every
+event handler and postback, every role guard, every business rule, every database call, every
+configuration value (with where it is defined, what reads it, and whether it is sensitive) and
+every integration. Each feature is rated **low, medium or high complexity** by size, number of
+methods and dependencies, so results can later be reported by complexity.
+
+It also includes three scans that readiness showed are needed:
 
 - **What changes between runs**: anything that uses the current time, random values or new
   IDs, in-memory state (such as the per-IP login throttle), and sorting that is not fixed.
@@ -148,47 +163,103 @@ needed:
   receives, the hidden postback mechanics (grid paging, drop-downs that post back on change),
   and which actions redirect and which re-render.
 
-### Characterization tests (phase 2)
+A structure extract (classes, public members and dependencies of the legacy code, as a
+Mermaid class diagram) is produced at the same time. It is the specification the structure
+check verifies against.
 
-A side-by-side comparison. Both apps run against identical copies of the readiness snapshot.
-One browser script per scenario drives both apps through the same steps, finding elements by
-the same IDs. At every step it records the URL, status and redirects, a cleaned-up model of
-the page (visible text, tables, form fields, links, validation messages), the cookies set,
-and a full dump of the database. The legacy results are saved and locked as golden files;
-anything excluded from comparison (such as ViewState or salted password hashes) is listed in
-one reviewed file. Running the legacy app twice must give identical results, which proves the
-exclusions are enough and no more.
+### Characterization tests, by layer (phase 2)
 
-Scenarios cover every page for every role and for anonymous visitors, every button and grid
-command, and the failure paths: validation messages, lockout after five failed sign-ins, the
-per-IP throttle, unknown URLs, sign-in by a deleted account, and the password-reset link.
+In every layer the same input goes into the old and the new system and the outputs are
+compared; only what is compared changes. Every test is recorded from the legacy app first,
+then locked: from then on, the agent building the new code cannot edit it.
 
-### Translation (phase 3)
+| Layer | What goes in | What is compared | How it runs |
+|---|---|---|---|
+| **Model** | The same records and the same service calls (for example `TicketService.SubmitTicket` with a given customer and description) | Return values, exceptions and validation messages, and the full database contents afterwards | One scenario file, run by two small runners: one built against the legacy data library (.NET Framework 4.7.2), one against the upgraded library (.NET 10). Both start from the same restored snapshot |
+| **Controller** | The same requests: every page request and form post, for each role | Status, redirect target, error handling, the data and actions on the resulting page, and the database afterwards | Plain HTTP, side by side against both apps. Form fields are matched by control name, so one script drives a Web Forms postback and an MVC form post |
+| **View** | The same screens, in the states that matter (empty and full lists, each role, validation errors shown) | Content and behavior: visible text, tables, form fields and their options, links and buttons. The look may differ if information and actions match | A browser (Playwright, Edge) drives both apps by the same element IDs. Screenshots are kept for review and do not fail a test |
+| **Security** (unchanged in this upgrade) | Every role, plus anonymous visitors and a deleted account, against every page and action | Who can reach what: allowed, redirected to sign-in, or refused, and the lockout and throttle rules | One role-by-page matrix test, recorded from the legacy app |
+| **Configuration** | The running new system | Every setting in the inventory has a counterpart with the same effect (for example the HTTPS-redirect switch) | One test per setting that changes behavior |
 
-One small unit at a time, so any unrequested change shows up in a small diff:
+Values that legitimately differ on every run (ViewState, anti-forgery tokens, salted
+password hashes, security stamps) are listed in one reviewed file and ignored. Running the
+legacy app twice must give identical results for every test, which proves that list is
+enough and no more. Pages that depend on today's date (the `/Metrics` page uses a rolling
+7-day window) are re-recorded from the legacy app on the day of each comparison.
 
-1. The data library (domain classes, repositories, services, `RepairShopContext`) on EF6.
-2. ASP.NET Core Identity reading the existing Identity 2 users and hashes.
-3. One controller and its views per legacy page, keeping URLs and element IDs.
+**Coverage** is reported, not assumed. The paper calls the completeness of these tests the
+weakest link in the argument, so each inventory item (page, event, rule, database operation,
+setting) is mapped to the tests that exercise it, and anything with no test is listed.
 
-No new classes, abstractions or improvements are added during translation.
+### Upgrade, layer by layer, with gates (phase 3)
+
+The order is the paper's, from what can be proven exactly to what needs judgment:
+
+1. **Database and model.** The data library (domain classes, repositories, services,
+   `RepairShopContext`) on EF6, unchanged schema. Proven by an exact data match.
+2. **Business rules and controller contract.** One MVC controller per legacy page, keeping
+   URLs, plus ASP.NET Core Identity reading the existing Identity 2 users and hashes.
+   Proven by the controller and security tests.
+3. **Views.** Razor views per page, keeping element IDs. Proven by the view tests.
+4. **Configuration.** Proven by the configuration tests.
+
+Translation is literal and in small units (one class or one page at a time), so any
+unrequested change shows up in a small diff. No new classes, abstractions or improvements.
+
+**A gate closes each layer.** The layer's locked tests run against the new code, and a gate
+report lists every match and mismatch. Each mismatch is resolved as either a **defect** in
+the new code (fixed, then re-run) or a **quirk** of the old system whose difference is
+accepted as a documented exception. Only an accepted difference needs a person's decision;
+it is recorded as "needs decision" without stopping other work. The next layer starts when
+the gate passes.
 
 ### Verification (phase 4)
 
-A separate verifier, working in a fresh context, runs the locked scenarios against the
-upgraded app. It also breaks the upgraded app on purpose (for example, removing a role
-check) to confirm the scenarios catch it, and writes its own tests for the riskiest areas:
-sign-in, role guards and data writes. No agent grades its own work.
+A separate verifier agent, starting in a fresh context, which can read the new code but not
+change it:
+
+- **Runs the locked tests** itself and confirms the gate results.
+- **Checks the tests assert something**, by mutation testing: it breaks the new code on
+  purpose (removes a role check, changes a validation limit, drops a database write) and
+  confirms the tests fail. The share of breakages caught is the mutation score.
+- **Runs the structure check**: every public class and method in the legacy code has exactly
+  one counterpart in the upgraded code, and anything new (controllers replacing pages, the
+  Identity store adapter) appears on a reviewed list with its reason. Anything else added is
+  flagged as invented.
+- **Writes its own tests** on the riskiest areas (sign-in, role guards, data writes) and
+  reports defects they find that the layer's own tests missed.
+
+No agent grades its own work.
+
+### Evaluation and reporting (phase 5)
+
+The reporting skill gathers every artifact (inventory, test results, gate reports, verifier
+report, decisions) into one progress view, with each piece marked not started, in progress,
+passed its gate, or needs a decision. It also writes the evaluation report, which answers the
+paper's research questions with its measures:
+
+| Measure | Source |
+|---|---|
+| Equivalence rate, separately for model, controller and view, and by complexity | Gate reports and verifier runs |
+| Coverage of the characterization tests | Inventory items mapped to tests |
+| Mutation score of the tests | Verifier |
+| Mismatches resolved as defects, and as accepted quirks | Gate reports and decisions |
+| Defects caught by the verifier's own tests that the layer's tests missed | Verifier |
+| Failures by kind: omitted modules, missed rules, invented behavior | Gate reports and structure check |
+| Time, tokens and cost per unit (page, endpoint, table) | Agent telemetry |
+
+For reproducibility, the report records the exact agent and model versions, the framework
+commit, the skills and rules used, and the legacy commit every test was recorded from.
 
 ### What "done" means
 
-The upgraded app passes every locked scenario unchanged, the verifier's deliberate breakages
-are all caught, and every decision taken along the way is recorded in
-`targets/master-antique-repair/decisions.md`.
+The upgraded app passes every locked test in every layer unchanged, or with differences that
+have been explicitly accepted; the verifier confirms it, catches its deliberate breakages and
+finds no invented structure; coverage gaps are listed; and the evaluation report is written.
+The same locked tests are then the reference for the Spring/Angular conversion, since the
+original 4.7.2 app stays the source of truth for both steps.
 
 ## Still open
 
 - Whether characterization testing and verification are one skill or two.
-- How locked results handle pages that depend on today's date (the `/Metrics` page uses a
-  rolling 7-day window over seed data placed relative to the seed time). The current plan is
-  to re-record those pages from the legacy app on the same day as each comparison.
+- How coverage of the legacy code itself (not only of the inventory) is measured.
