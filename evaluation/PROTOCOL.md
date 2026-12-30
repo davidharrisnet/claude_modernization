@@ -21,6 +21,9 @@ A run counts whatever its outcome. It is excluded only if the machine or the acc
 | 5 Baseline | None exists | | No savings are claimed |
 | 6 Repeatability | Spread of every number above across identical runs | Range, not a significance test: three runs are too few | None; reported only |
 
+## Planted faults
+Eight fixed descriptions for the main application and four for the second project (`convert/projects/*-faults.json`), written 2026-12-30 before any scored run. A separate session plants each in its own copy. A fault counts if it changed the source and the copy still starts. "Noticed" means a test fails that passes on the unchanged copy.
+
 ## Rules
 - The yardstick must pass completely on the original before it is used. A check that cannot is removed for every run and listed.
 - The runs cannot read the yardstick, earlier conversions or each other. Session logs are searched for those paths afterwards, and any hit is reported.

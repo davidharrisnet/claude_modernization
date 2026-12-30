@@ -71,5 +71,6 @@
  "checkPort": 5420,
  "yardstick": "../../evaluation/probe/probe-eshop.mjs",
  "homePath": "/",
- "sourceFolder": "src/eShopLegacyWebForms"
+ "sourceFolder": "src/eShopLegacyWebForms",
+ "faults": "eshop-faults.json"
 }

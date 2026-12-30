@@ -1,0 +1,10 @@
+{
+ "F1": "A repair description may be at most 1999 characters instead of 2000.",
+ "F2": "Completing a ticket no longer writes its audit row.",
+ "F3": "Comments can also be added to tickets that are not completed.",
+ "F4": "An account locks after six wrong passwords instead of five.",
+ "F5": "The customer page lists every customer's tickets instead of only the signed-in customer's.",
+ "F6": "A deleted account can still sign in.",
+ "F7": "The description of a new repair request is stored without trimming spaces at its start and end.",
+ "F8": "An employee added by the manager gets the Customer role."
+}

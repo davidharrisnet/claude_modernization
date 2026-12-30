@@ -10,6 +10,14 @@ def load(p, default=None):
     except (OSError, ValueError): return default
 
 
+def failed_names(f):
+    try: root = ET.parse(f).getroot()
+    except (ET.ParseError, OSError): return set()
+    tag = lambda e: e.tag.split("}")[-1]
+    return {e.get("testName") for e in root.iter() if tag(e) == "UnitTestResult" and e.get("outcome") == "Failed"} | \
+        {f"{e.get('classname')}.{e.get('name')}" for e in root.iter() if tag(e) == "testcase" and {tag(c) for c in e} & {"failure", "error"}}
+
+
 def tests(folder):
     """Counts and rule ids from the runners' own result files (JUnit XML and .trx), newest result per test."""
     seen = {}
@@ -67,6 +75,12 @@ def write(run):
         add(f"| The run's own tests | {s['tests'] or nm} |\n| Old and new output on the same input | {s['equivalence'] or nm} |\n| Questions left open in the plan | {nm if s['openQuestions'] is None else s['openQuestions']} |")
         for label, c in results.get(s["key"], {}).items():
             for name, x in checks.summary(c).items(): add(f"| Independent check after {'the builds' if label == 'built' else 'the last fix'}: {name} | {x['summary']} |")
+    for f in sorted(run.results.glob("*/faults/faults.json")):
+        d = load(f, {}); planted = {k: v for k, v in d.items() if v.get("planted") and v.get("runs")}; key = f.parent.parent.name
+        yes = lambda k: f"{sum(v.get(k) is True for v in planted.values())} of {sum(v.get(k) is not None for v in planted.values())}"
+        data.setdefault("faults", {})[key] = {k: {x: v.get(x) for x in ("fault", "planted", "runs", "seenByOwnTests", "seenByChecker")} for k, v in d.items()}
+        add(f"\n## Faults planted on purpose: {key}\n\nThe run's own tests noticed {yes('seenByOwnTests')}; the independent checker noticed {yes('seenByChecker')}.\n\n| Fault | Own tests | Checker |\n|---|---|---|")
+        out += [f"| {v['fault']} | {v.get('seenByOwnTests')} | {v.get('seenByChecker')} |" for v in planted.values()]
     for key, labels in results.items():
         for label, c in labels.items():
             failed = [x for x in c.get("probe", {}).get("results", []) if not x["ok"]]; d = c.get("data", {})

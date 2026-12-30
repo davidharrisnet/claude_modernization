@@ -1,0 +1,6 @@
+{
+ "F1": "A price of exactly 1000000 is refused.",
+ "F2": "Editing a product does not store a changed price.",
+ "F3": "The product list is sorted by name instead of by id.",
+ "F4": "A negative restock level is accepted."
+}
