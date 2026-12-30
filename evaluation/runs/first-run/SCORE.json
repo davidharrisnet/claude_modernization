@@ -38,13 +38,13 @@
  },
  {
   "step": "Step 2: MVC to Spring Boot and Angular",
-  "total": 59.4,
+  "total": 60.4,
   "points": {
    "rules": 12.9,
    "sameOutput": 25.0,
    "features": 10.9,
    "evidence": 5.6,
-   "process": 5.0
+   "process": 6.0
   },
   "counts": {
    "rules": [
@@ -64,7 +64,7 @@
     8
    ],
    "process": [
-    2.5,
+    3.0,
     5
    ]
   },

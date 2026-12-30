@@ -43,7 +43,7 @@ Process followed:
 - partly: Transform per module (Modernization.html Table 3)
 - partly: Verify (Modernization.html Table 3)
 
-## Step 2: MVC to Spring Boot and Angular: 59.4 / 100
+## Step 2: MVC to Spring Boot and Angular: 60.4 / 100
 
 | Category | Measured | Points |
 |---|---|---|
@@ -51,7 +51,7 @@ Process followed:
 | Output matches the source app | 544 of 544 | 25.0 / 25 |
 | Features present | 12.5 of 23 | 10.9 / 20 |
 | Trustworthy evidence | 3 of 8 | 5.6 / 15 |
-| Process followed | 2.5 of 5 | 5.0 / 10 |
+| Process followed | 3 of 5 | 6.0 / 10 |
 
 **Not releasable because:**
 - No real sign-in: anyone can send the test identity headers
@@ -81,5 +81,5 @@ Process followed:
 - yes: Contract and decisions (Spring docs/DECISIONS.md)
 - partly: Translate the API (AccountService deferred)
 - partly: Translate the UI (no account screens or charts; rules not all traced)
-- partly: Compare data with the .NET app (done, but the owner has not reviewed the rule)
+- yes: Compare data with the .NET app (544 of 544 match; the owner accepted the rule on 2026-12-29, after the comparison was built)
 - no: Security and accounts (not started)

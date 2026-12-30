@@ -1,11 +1,11 @@
 # Evaluation of the first run, 2026-12-29
 
-Provisional. The rubric and comparison rule are unreviewed, and the session that wrote this also built part of step 2. Figures: [SCORE.md](SCORE.md).
+The owner accepted the scoring weights and the comparison rule on 2026-12-29, after seeing the results. Still provisional: the session that wrote this also built part of step 2. Figures: [SCORE.md](SCORE.md).
 
 | Step | Score |
 |---|---|
 | 1. Web Forms to ASP.NET Core MVC | **82.6** |
-| 2. MVC to Spring Boot and Angular (unfinished) | **59.4** |
+| 2. MVC to Spring Boot and Angular (unfinished) | **60.4** (59.4 before the comparison rule was accepted) |
 
 Neither step is releasable; the blockers are in SCORE.md.
 

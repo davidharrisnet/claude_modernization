@@ -417,6 +417,7 @@ Start with step 1 only: it has a finished suite to judge against. The first run 
 | 2026-12-29 | Planted a fault (reversed ticket order) in a scratch copy | Caught: 19 cases differed |
 | 2026-12-29 | Re-ran all step 2 tests. Two new tests and one end-to-end test had mistakes of their own; corrected. | 123 Spring, 11 Angular, 4 end-to-end pass |
 | 2026-12-29 | Wrote the rubric and scored the first run | Step 1: 82.6. Step 2: 59.4 |
+| 2026-12-29 | Owner accepted the scoring weights and the comparison rule. The comparison step now counts as done. | Step 2: 60.4 |
 | 2026-12-29 | Added the `/run-conversion` command and `evaluation/setup_run.py` | Setup works; `next` and `score` not run yet |
 | 2026-12-29 | Created the run `prompts-1` (plain prompts, step 1) in `../conversion-runs/prompts-1` | Legacy source exported: 239 of 239 files. Waiting for its first session |
 

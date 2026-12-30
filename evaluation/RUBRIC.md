@@ -1,6 +1,6 @@
 # Scoring rubric
 
-**Status: proposed 2026-12-29. The weights are a judgement and need the owner's approval.** Fix them before comparing runs; changing them later means re-scoring every run.
+**Status: weights accepted by David Harris (owner), 2026-12-29,** after the first run was scored and before any comparison run. They are a judgement. Changing them means re-scoring every run.
 
 `score.py` computes the score. Each step gets 0 to 100:
 
