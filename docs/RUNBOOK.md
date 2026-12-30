@@ -241,6 +241,8 @@ convenience only. Add unit tests, and an end-to-end test against the live, seede
 
 **Pass:** unit and end-to-end tests pass, and each presentation rule is traced to a test. The first run has not done that tracing.
 
+**Match the look from the start.** The first run built plain screens and had to rebuild them. Copy the .NET app's stylesheets unchanged, translate each page's markup, and keep its addresses. Then compare pictures and visible text of every page, at desktop and phone width: `compare_data.py --pictures`, with the same `--catalog` and `--out` options as 5.4. Every difference left over needs a person's approval.
+
 ### 5.4 Compare data with the .NET app
 
 Do this **after each API slice**, not at the end, and before security. In the first run it was built last and found four gaps that 122 passing tests had missed.
@@ -285,6 +287,12 @@ The design is in this repo's `CLAUDE.md`, "Security stage". What was built, and 
 10. Have someone who did not build it review the security. **Not done in the first run.**
 
 Allow for this: unit tests with a faked provider passed while real sign-ins still failed. Only the run against Keycloak found the missing admin permission and the refused rename.
+
+### 5.6 Permanent data
+
+1. Make the audit log append-only by database permissions, and test it with the app's own login.
+2. Start the app once on a new database so that it creates its tables. Copy the legacy rows with `db/copy_legacy.py <database>`. The legacy database is only read, and the script stops unless both sides are identical.
+3. Back it up with `db/backup.py <database>`, which also restores the backup and compares it.
 
 ## 6. Re-running the checks on the existing conversion
 
@@ -439,5 +447,8 @@ Start with step 1 only: it has a finished suite to judge against. The first run 
 | 2026-12-30 | Built sign-in locally with Keycloak: sessions, sign-up, log off, two-step codes, temporary passwords. Decided by Claude, not reviewed by the owner or a security reviewer. | 192 API tests pass on H2 (1 skipped); on SQL Server all 192 pass, run in three groups; 17 Angular and 6 end-to-end pass; comparison 544 of 544 |
 | 2026-12-30 | Problems on the way: Keycloak refused account changes until its admin scope was added; it refused renames; its data folder was not writable, so the everyday container stopped. The new matrix check found four manager endpoints that no test covered. All fixed. | Packaged app on SQL Server: first manager signed in |
 | 2026-12-30 | Re-scored step 2 after sign-in | Step 2: 75.6 |
+| 2026-12-30 | Made the audit log append-only, copied the legacy data into a new database, and added backups with a test restore | 1,196 rows identical; restore identical; the app's login is refused when it tries to change audit rows |
+| 2026-12-30 | Compared pictures of the screens with the .NET app for the first time. They were unstyled and arranged differently, so they were rebuilt to match. | Text the same on 40 of 42 pictures; the other two are the account panels, where passwords changed on purpose |
+| 2026-12-30 | The end-to-end run caught a dialog whose button did nothing; the unit tests had missed it. Fixed, with a test that presses the real button. | 23 Angular, 6 end-to-end, 193 API tests pass on SQL Server (in four groups); comparison 551 of 551 |
 
 Sources: `docs/Modernization.html`, `SHORTFALLS.md` and `PLUGIN_SHORTCOMINGS.md` in the upgrade repo; `docs/` in the Spring repo; the Angular README; saved session transcripts.
