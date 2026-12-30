@@ -420,5 +420,6 @@ Start with step 1 only: it has a finished suite to judge against. The first run 
 | 2026-12-29 | Owner accepted the scoring weights and the comparison rule. The comparison step now counts as done. | Step 2: 60.4 |
 | 2026-12-29 | Added the `/run-conversion` command and `evaluation/setup_run.py` | Setup works; `next` and `score` not run yet |
 | 2026-12-29 | Created the run `prompts-1` (plain prompts, step 1) in `../conversion-runs/prompts-1` | Legacy source exported: 239 of 239 files. Waiting for its first session |
+| 2026-12-29 | Created the run `plugin-1` (plugin, step 1) in `../conversion-runs/plugin-1` | Same runbook text and legacy source as `prompts-1`. Waiting for its first session |
 
 Sources: `docs/Modernization.html`, `SHORTFALLS.md` and `PLUGIN_SHORTCOMINGS.md` in the upgrade repo; `docs/` in the Spring repo; the Angular README; saved session transcripts.
