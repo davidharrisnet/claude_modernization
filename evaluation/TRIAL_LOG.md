@@ -11,5 +11,16 @@ Trial runs are never scored. Generated code is never repaired; only the script, 
 | 5 | Second stage's database | A LocalDB (SQL Server 2025) backup cannot be restored into SQL Server 2022 | The script's choice of image | SQL Server 2025 image |
 | 6 | Second project, preparation | The sample's first start left empty tables | The sample's own SQL scripts hard-code a database name | Names substituted in the private copy; seeding now fails loudly when a table is empty |
 | 7 | trial-1, map | A turn cut short by the plan's usage limit was not counted in time, tokens and cost | The script | Every turn is recorded before the wait. trial-1's first map turn is missing from its totals |
+| 8 | trial-1, preflight | The five preflight answers stayed open although the settings had them | Without a pop-up the plugin records open items and ends, so the script never got a question to answer | Known answers are given in the workspace's CLAUDE.md before the start, marked as not a person's |
 
 Repairs 3 to 6 were found by testing the script's own parts, before the trial reached them.
+
+## Observations about the plugin, for RQ2
+
+Collected during the trial; each is confirmed or dropped with the scored runs.
+
+- **O1, rules.** The plugin's main method needs Claude Code's dynamic workflows, which are off by default on the Pro plan (code.claude.com/docs/en/workflows). It fell back to three helper agents and said so, but preflight had rated the step "ready with gaps" without mentioning it.
+- **O2, preflight, map.** `python3` is assumed. `scc`, `cloc` and `lizard` are missing on a normal Windows machine.
+- **O3, all.** The write protection the plugin recommends, `Edit(/legacy/**)`, also blocks commands that only read (`sed -n`).
+- **O4, map.** The plugin has no dependency extractor for .NET: Claude wrote one for this application (`extract_topology.py`), which was the most expensive analysis step so far.
+- **O5, rules.** It found defects in the original by running its compiled code, five of them confirmed that way, and rejected three claims that only comments supported. A strength.

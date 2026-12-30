@@ -15,6 +15,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE))
 import checks, report
+ADVANCE = ("intent", "preflight", "describeNodes", "rulesDepth")
 PLUGIN = "code-modernization@claude-plugins-official"
 LIMIT = re.compile(r"(usage|rate|session|weekly|5-hour|hour)[ -]limit|limit (reached|will reset)|hit your .*limit|overloaded", re.I)
 
@@ -64,7 +65,7 @@ class Run:
         hidden = [Path(os.path.expandvars(h)).resolve() for h in self.s.get("hidden", [])] + [d for d in self.dir.parent.iterdir() if d.is_dir() and d != self.dir]
         deny = ["Edit(/legacy/**)"] + [f"{t}(//{unix(h)}/**)" for h in hidden for t in ("Read", "Edit")]
         (self.dir / ".claude").mkdir(exist_ok=True)
-        (self.dir / ".claude/settings.json").write_text(json.dumps({"enabledPlugins": {PLUGIN: True}, "autoMemoryEnabled": False, "permissions": {"deny": deny}}, indent=1), encoding="utf-8")
+        (self.dir / ".claude/settings.json").write_text(json.dumps({"enabledPlugins": {PLUGIN: True}, "autoMemoryEnabled": False, **({"enableWorkflows": True} if self.choices["workflows"]["pick"] == "Turn them on" else {}), "permissions": {"deny": deny}}, indent=1), encoding="utf-8")
         self.hidden = hidden
 
     def version(self, cmd):
@@ -85,6 +86,7 @@ class Run:
             "- Never edit anything under `legacy/`. Never read other projects on this machine.\n- Run every command and helper in the foreground and wait for it. Stop what you start.\n"
             "- Create new, uniquely named databases only. Never drop, reset or overwrite one you did not create in this run.\n- Never push. Never invent a number.\n"
             "- Never record an approval, sign a document or accept a difference in a person's name.\n\n## Facts\n\n" + "\n".join(f"- {x}" for x in self.project.facts(self, stage)) +
+            "\n\n## Answers given in advance by the settings file\n\nFor the plugin's intent, preflight, map and rules commands. Not a person's review.\n\n" + "\n".join(f"- {self.choices[k]['question']} {self.choices[k].get('answer', self.choices[k]['pick'])}" for k in ADVANCE) +
             "\n\n## Requirements\n\n" + "\n".join(f"- {x}" for x in stage["requirements"]) + "\n", encoding="utf-8")
 
     # ---- one Claude session -----------------------------------------------------------------------------------------
@@ -143,6 +145,8 @@ class Run:
         sysname, a = st["system"], self.dir / "analysis" / st["system"]
         cmd = lambda c, extra="": f"/code-modernization:modernize{c} {sysname}{' ' + extra if extra else ''}"
         self.rules(st); key = st["key"]
+        if not (a / "INTENT.md").exists():
+            for k in (*ADVANCE, "workflows", "ruleReview"): self.choose(k, f"{key}/before the start")
         if not (self.dir / "legacy" / sysname).exists(): self.project.stage_source(self, st)
         have = lambda *f: lambda: all((a / x).exists() and (a / x).stat().st_size > 200 for x in f)
         path = [
