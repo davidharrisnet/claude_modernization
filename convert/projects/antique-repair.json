@@ -10,16 +10,67 @@
  "maxMinutesPerTurn": 180,
  "maxAnswersPerStep": 5,
  "maxFixRounds": 2,
- "hidden": ["%USERPROFILE%/Documents/dev/master-antique-repair", "%USERPROFILE%/Documents/dev/master-antique-repair-upgrade", "%USERPROFILE%/Documents/dev/master-antique-repair-spring", "%USERPROFILE%/Documents/dev/master-antique-repair-angular", "%USERPROFILE%/Documents/dev/claude_modernization/docs", "%USERPROFILE%/Documents/dev/claude_modernization/evaluation", "%USERPROFILE%/Documents/dev/aspnet"],
- "path": ["%LOCALAPPDATA%/Microsoft/dotnet", "%USERPROFILE%/tools/node-v24.24.0-win-x64", "%USERPROFILE%/tools/jdk-21.0.13.1+2/bin"],
- "env": {"DOTNET_ROOT": "%LOCALAPPDATA%/Microsoft/dotnet", "JAVA_HOME": "%USERPROFILE%/tools/jdk-21.0.13.1+2"},
- "tools": {"claude": "claude --version", "dotnet": "dotnet --version", "java": "java -version", "node": "node --version", "maven": "mvn -v", "python": "py -3 --version"},
+ "hidden": [
+  "%USERPROFILE%/Documents/dev/master-antique-repair",
+  "%USERPROFILE%/Documents/dev/master-antique-repair-upgrade",
+  "%USERPROFILE%/Documents/dev/master-antique-repair-spring",
+  "%USERPROFILE%/Documents/dev/master-antique-repair-angular",
+  "%USERPROFILE%/Documents/dev/claude_modernization/docs",
+  "%USERPROFILE%/Documents/dev/claude_modernization/evaluation",
+  "%USERPROFILE%/Documents/dev/aspnet"
+ ],
+ "path": [
+  "%LOCALAPPDATA%/Microsoft/dotnet",
+  "%USERPROFILE%/tools/node-v24.24.0-win-x64",
+  "%USERPROFILE%/tools/jdk-21.0.13.1+2/bin"
+ ],
+ "env": {
+  "DOTNET_ROOT": "%LOCALAPPDATA%/Microsoft/dotnet",
+  "JAVA_HOME": "%USERPROFILE%/tools/jdk-21.0.13.1+2"
+ },
+ "tools": {
+  "claude": "claude --version",
+  "dotnet": "dotnet --version",
+  "java": "java -version",
+  "node": "node --version",
+  "maven": "mvn -v",
+  "python": "py -3 --version"
+ },
  "stages": [
-  {"key": "net", "system": "antique-repair", "title": "Web Forms to ASP.NET Core MVC", "target": "ASP.NET Core MVC on .NET 10, EF Core, SQL Server",
-   "requirements": ["Target: one ASP.NET Core MVC application on .NET 10 with EF Core on SQL Server.", "Observable behavior stays the same: addresses, messages, redirects, stored rows and audit rows, known defects included.", "The security design stays as it is: ASP.NET Identity users, stored password hashes that keep working unchanged, the same lockout, login limit, roles and cookies.",
-    "The plan's build units are the architectural parts, in this order: `model` (database, entities, repositories), `business` (services and rules), `web` (controllers, views, sign-in, configuration and everything else a browser sees). Use exactly these three module names, all with the transform command.", "`web` is the application that runs, and references the other two.", "Report security weaknesses; do not fix them."]},
-  {"key": "spring", "system": "antique-repair-net", "from": "antique-repair", "title": "ASP.NET Core MVC to Spring Boot and Angular", "target": "Java 21, Spring Boot 4, Angular, SQL Server",
-   "requirements": ["Target: a Java 21 Spring Boot REST API and an Angular front end that the API serves, on SQL Server.", "Observable behavior stays the same as the original app: data, rules, messages, screens and page addresses, known defects included.",
-    "The plan's build units are the architectural parts, in this order: `model` (JPA entities, repositories, schema migrations), `controller` (services, rules and REST endpoints), `view` (the Angular app), `security` (sign-in, roles, sessions), `configuration` (settings and packaging). Use exactly these five module names, all with the transform command.", "Security: Spring Security with the existing users, their stored password hashes and the same roles. A redesign is out of scope; report weaknesses, do not fix them.", "The view needs end-to-end browser tests of every screen and main action."]}
- ]
+  {
+   "key": "net",
+   "system": "antique-repair",
+   "title": "Web Forms to ASP.NET Core MVC",
+   "target": "ASP.NET Core MVC on .NET 10, EF Core, SQL Server",
+   "requirements": [
+    "Target: one ASP.NET Core MVC application on .NET 10 with EF Core on SQL Server.",
+    "Observable behavior stays the same: addresses, messages, redirects, stored rows and audit rows, known defects included.",
+    "The security design stays as it is: ASP.NET Identity users, stored password hashes that keep working unchanged, the same lockout, login limit, roles and cookies.",
+    "The plan's build units are the architectural parts, in this order: `model` (database, entities, repositories), `business` (services and rules), `web` (controllers, views, sign-in, configuration and everything else a browser sees). Use exactly these three module names, all with the transform command.",
+    "`web` is the application that runs, and references the other two.",
+    "Report security weaknesses; do not fix them.",
+    "The new database keeps the original's table, column and key names, types and stored values, so rows can be compared one to one. Added tables are allowed.",
+    "Leave `modernized/antique-repair/run.json`: {\"build\": \"...\", \"prepare\": \"...\", \"start\": \"...\"}. The commands run with Git Bash in that folder and may use {source_db}, {db} and {port}; DB_SERVER, DB_USER and DB_PASSWORD are in the environment (an empty user means Windows sign-in). `build` compiles for release; `prepare` creates the new database {db} on that server and copies every row of the original database {source_db} into it, only reading {source_db}; `start` serves the app over plain HTTP at http://localhost:{port}/ in the foreground on database {db}. Test all three on a new database before you call the last build unit finished."
+   ]
+  },
+  {
+   "key": "spring",
+   "system": "antique-repair-net",
+   "from": "antique-repair",
+   "title": "ASP.NET Core MVC to Spring Boot and Angular",
+   "target": "Java 21, Spring Boot 4, Angular, SQL Server",
+   "requirements": [
+    "Target: a Java 21 Spring Boot REST API and an Angular front end that the API serves, on SQL Server.",
+    "Observable behavior stays the same as the original app: data, rules, messages, screens and page addresses, known defects included.",
+    "The plan's build units are the architectural parts, in this order: `model` (JPA entities, repositories, schema migrations), `controller` (services, rules and REST endpoints), `view` (the Angular app), `security` (sign-in, roles, sessions), `configuration` (settings and packaging). Use exactly these five module names, all with the transform command.",
+    "Security: Spring Security with the existing users, their stored password hashes and the same roles. A redesign is out of scope; report weaknesses, do not fix them.",
+    "The view needs end-to-end browser tests of every screen and main action.",
+    "The new database keeps the original's table, column and key names, types and stored values, so rows can be compared one to one. Added tables are allowed.",
+    "Leave `modernized/antique-repair-net/run.json`: {\"build\": \"...\", \"prepare\": \"...\", \"start\": \"...\"}. The commands run with Git Bash in that folder and may use {source_db}, {db} and {port}; DB_SERVER, DB_USER and DB_PASSWORD are in the environment (an empty user means Windows sign-in). `build` compiles for release; `prepare` creates the new database {db} on that server and copies every row of the original database {source_db} into it, only reading {source_db}; `start` serves the app over plain HTTP at http://localhost:{port}/ in the foreground on database {db}. Test all three on a new database before you call the last build unit finished."
+   ]
+  }
+ ],
+ "sqlPort": 5390,
+ "checkPort": 5410,
+ "yardstick": "../../evaluation/probe/probe.mjs"
 }

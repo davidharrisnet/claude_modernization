@@ -1,5 +1,6 @@
 """Writes REPORT.md and report.json for one run, from saved files only. A figure that was not measured is shown as "not measured"."""
 import json, re
+import checks
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -56,15 +57,22 @@ def write(run):
     leaks.pop("aspnet", None)  # also the name of ordinary framework folders
     data["touchedHidden"] = {k: sorted(v) for k, v in leaks.items()}
     add(f"- Sessions that named a hidden folder in a command: {data['touchedHidden'] or 'none'}")
-    checks = load(run.dir / "checks.json", {})
-    data["checks"] = checks; nm = "not measured"
+    results = load(run.results / "checks.json", {})
+    data["checks"] = results; nm = "not measured"
     for s in data["stages"]:
         add(f"\n## {s['title']}\n\n| Measure | Result |\n|---|---|")
         add(f"| Plugin's verdict | {s['verdict'] or nm} {s['moduleVerdicts'] or ''} |")
         add(f"| Rules the plugin found | {s['rules'] or nm} |")
         add(f"| Rules named by a passing test (by name only) | {s['rulesWithPassingTest']} of {s['rules']} |" if s["rules"] else f"| Rules with a passing test | {nm} |")
         add(f"| The run's own tests | {s['tests'] or nm} |\n| Old and new output on the same input | {s['equivalence'] or nm} |\n| Questions left open in the plan | {nm if s['openQuestions'] is None else s['openQuestions']} |")
-        for name, c in checks.get(s["key"], {}).items(): add(f"| Independent check: {name} | {c['summary']} |")
+        for label, c in results.get(s["key"], {}).items():
+            for name, x in checks.summary(c).items(): add(f"| Independent check after {'the builds' if label == 'built' else 'the last fix'}: {name} | {x['summary']} |")
+    for key, labels in results.items():
+        for label, c in labels.items():
+            failed = [x for x in c.get("probe", {}).get("results", []) if not x["ok"]]; d = c.get("data", {})
+            if failed or d.get("structure", {}).get("missing") or d.get("rows", {}).get("different"):
+                add(f"\n## Differences found: {key}, {label}\n"); out += [f"- [{x['part']}] {x['name']}: {x['error']}" for x in failed]
+                out += [f"- Database part missing or changed: `{x}`" for x in d.get("structure", {}).get("missing", [])] + [f"- Rows not identical in {t}: {x}" for t, x in d.get("rows", {}).get("different", {}).items()]
     add("\n## Effort by step\n\n| Step | Result | Times the plugin stopped for a person | Minutes | Cost at list price | Tokens | Helper agents | Blocked actions |\n|---|---|---|---|---|---|---|---|")
     total = [0] * 6
     for k, v in st["steps"].items():
@@ -74,4 +82,4 @@ def write(run):
     add(f"| **Total** | | {total[0]} | {total[1]:.1f} | ${total[2]:.2f} | {total[3]:,} | {total[4]} | {total[5]} |")
     add("\nList price is what the same work would cost through the API. On a subscription it is not billed separately. Minutes are the sessions' running time; waiting for usage limits is not included.")
     data["effort"] = dict(zip(("stops", "minutes", "usd", "tokens", "agents", "denied"), total)); data["steps"] = st["steps"]
-    (run.dir / "REPORT.md").write_text("\n".join(out) + "\n", encoding="utf-8"); (run.dir / "report.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
+    run.results.mkdir(parents=True, exist_ok=True); (run.results / "REPORT.md").write_text("\n".join(out) + "\n", encoding="utf-8"); (run.results / "report.json").write_text(json.dumps(data, indent=1), encoding="utf-8")

@@ -14,7 +14,7 @@ import argparse, datetime as dt, importlib.util, json, os, re, shutil, subproces
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE))
-import report
+import checks, report
 PLUGIN = "code-modernization@claude-plugins-official"
 LIMIT = re.compile(r"(usage|rate|session|weekly|5-hour|hour)[ -]limit|limit (reached|will reset)|hit your .*limit|overloaded", re.I)
 
@@ -30,6 +30,7 @@ class Run:
         self.file = Path(settings).resolve(); self.s = load(self.file)
         self.choices = {**load(HERE / "choices.json"), **self.s.get("choices", {})}
         self.dir = Path(os.path.expandvars(self.s["runsFolder"])).resolve() / run_id
+        self.results = self.dir.parent / "_results" / run_id  # outside the run: its sessions cannot read what is measured about them
         self.id, self.state_file = run_id, self.dir / "state.json"
         self.state = load(self.state_file) if self.state_file.exists() else {"run": run_id, "created": now(), "steps": {}}
         spec = importlib.util.spec_from_file_location("project", self.file.parent / self.s["project"])
@@ -162,6 +163,7 @@ class Run:
             notes = self.dir / "modernized" / sysname / m / "TRANSFORMATION_NOTES.md"
             self.step(f"{key}/build/{m}", cmd("-transform", m), notes.exists, ["transformPlan", "transformTests"])
             if until == f"{key}/build/{m}": return False
+        self.measure(st, "built")
         for i in range(1 + self.s["maxFixRounds"]):
             verdict = a / "VERIFICATION.json"; before = verdict.stat().st_mtime if verdict.exists() else 0
             self.step(f"{key}/verify{i + 1}", cmd("-verify"), lambda: verdict.exists() and verdict.stat().st_mtime > before, ["verifyEnvironment"])  # always a fresh session
@@ -171,6 +173,7 @@ class Run:
             marker = a / f"FIXES-round{i + 1}.md"
             self.step(f"{key}/fix{i + 1}", f"Read analysis/{sysname}/VERIFICATION.md. Fix every reason in it that is a defect or a missing test in modernized/{sysname}, following the plugin's rules. "
                 f"Do not change locked expectations, outputs or results, and do not accept differences. List what you fixed and what stays open in {marker.relative_to(self.dir).as_posix()}.", marker.exists)
+        self.measure(st, "final")
         self.step(f"{key}/harden", cmd("-harden"), have("SECURITY_FINDINGS.md"), ["harden"])
         return True
 
@@ -188,6 +191,16 @@ class Run:
         if "Approved by the settings file" in t: return
         self.choose("approveBrief", f"{key}/brief")
         brief.write_text(t.rstrip() + f"\n\nApproved by the settings file, on the owner's standing instruction, {now()}. **Not reviewed by a person.** Approval covers: Full plan\n", encoding="utf-8")
+
+    def measure(self, st, label):
+        """The independent checks: twice a stage, after the builds and after the last check. The run is never told the outcome."""
+        file = self.results / "checks.json"; self.results.mkdir(parents=True, exist_ok=True); done = load(file) if file.exists() else {}
+        if label in done.get(st["key"], {}): return
+        db, source = self.project.measuring_database(self, st)
+        name = f"{source}_{label}_{dt.datetime.now():%H%M%S}"
+        r = checks.check(self.dir / "modernized" / st["system"], db, source, name, self.s["checkPort"], (self.file.parent / self.s["yardstick"]).resolve(), self.results / st["key"] / label, self.env())
+        done.setdefault(st["key"], {})[label] = {"database": name, **r}; file.write_text(json.dumps(done, indent=1), encoding="utf-8")
+        print(f"{now()} {st['key']} measured {label}", flush=True)
 
     def go(self, until=None):
         self.setup(); self.fence(); self.project.start(self)
