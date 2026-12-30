@@ -461,5 +461,6 @@ Start with step 1 only: it has a finished suite to judge against. The first run 
 | 2026-12-30 | Claude's own security review: a manager's password reset left sessions open, and a link could put any text on the home page. Fixed. Remaining gaps are listed in DECISIONS.md. | No known vulnerabilities in the libraries; not an independent review |
 | 2026-12-30 | Rehearsed the first real start on a restored copy of the legacy data | The copied manager signed in; `repair_live` unchanged |
 | 2026-12-30 | Re-scored step 2. Five more login rules count as tested; two of them in changed wording. "Differences approved by a person" was lowered to partly. | Step 2: 81.5 |
+| 2026-12-30 | Owner accepted the remaining picture and login wording differences. Re-scored. | Step 2: 82.5 |
 
 Sources: `docs/Modernization.html`, `SHORTFALLS.md` and `PLUGIN_SHORTCOMINGS.md` in the upgrade repo; `docs/` in the Spring repo; the Angular README; saved session transcripts.

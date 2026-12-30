@@ -38,12 +38,12 @@
  },
  {
   "step": "Step 2: MVC to Spring Boot and Angular",
-  "total": 81.5,
+  "total": 82.5,
   "points": {
    "rules": 22.9,
    "sameOutput": 25.0,
    "features": 20.0,
-   "evidence": 4.7,
+   "evidence": 5.6,
    "process": 9.0
   },
   "counts": {
@@ -60,7 +60,7 @@
     23
    ],
    "evidence": [
-    2.5,
+    3.0,
     8
    ],
    "process": [
@@ -70,8 +70,7 @@
   },
   "blockers": [
    "No independent security review of the sign-in and staff certificates",
-   "Runs only on the development machine: no production hosting, public certificate or real mail",
-   "A person has not approved the remaining picture differences"
+   "Runs only on the development machine: no production hosting, public certificate or real mail"
   ]
  }
 ]

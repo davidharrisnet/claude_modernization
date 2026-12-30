@@ -43,20 +43,19 @@ Process followed:
 - partly: Transform per module (Modernization.html Table 3)
 - partly: Verify (Modernization.html Table 3)
 
-## Step 2: MVC to Spring Boot and Angular: 81.5 / 100
+## Step 2: MVC to Spring Boot and Angular: 82.5 / 100
 
 | Category | Measured | Points |
 |---|---|---|
 | Business rules tested and passing | 48 of 63 | 22.9 / 30 |
 | Output matches the source app | 557 of 557 | 25.0 / 25 |
 | Features present | 23 of 23 | 20.0 / 20 |
-| Trustworthy evidence | 2.5 of 8 | 4.7 / 15 |
+| Trustworthy evidence | 3 of 8 | 5.6 / 15 |
 | Process followed | 4.5 of 5 | 9.0 / 10 |
 
 **Not releasable because:**
 - No independent security review of the sign-in and staff certificates
 - Runs only on the development machine: no production hosting, public certificate or real mail
-- A person has not approved the remaining picture differences
 
 Features present:
 
@@ -73,7 +72,7 @@ Trustworthy evidence:
 - no: Rules reviewed by a person (inherited from step 1, never reviewed)
 - yes: A planted fault was caught (equivalence/runs/04-planted-fault: 19 cases failed)
 - yes: Inputs not used while building (EXTRACTION-RULE.md: ids and searches added for the comparison)
-- partly: Every accepted difference approved by a person (DECISIONS.md: D1 to D3 delegated by the owner; the picture and login wording differences are not approved)
+- yes: Every accepted difference approved by a person (DECISIONS.md: D1 to D3 delegated by the owner; the picture and login wording differences accepted by the owner on 2026-12-30)
 - no: Verified in a fresh session (same session built, fixed and compared)
 - no: Mutation testing (not run)
 

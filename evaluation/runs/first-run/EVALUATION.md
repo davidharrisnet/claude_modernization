@@ -5,7 +5,7 @@ The owner accepted the scoring weights and the comparison rule on 2026-12-29, af
 | Step | Score |
 |---|---|
 | 1. Web Forms to ASP.NET Core MVC | **82.6** |
-| 2. MVC to Spring Boot and Angular | **81.5** (59.4 when first scored; 60.4 once the comparison rule was accepted; 65.0 with charts and account records; 75.6 with sign-in; 81.5 with staff certificates, HTTPS and password reset) |
+| 2. MVC to Spring Boot and Angular | **82.5** (59.4 when first scored; 60.4 once the comparison rule was accepted; 65.0 with charts and account records; 75.6 with sign-in; 81.5 with staff certificates, HTTPS and password reset; 82.5 once the owner accepted the remaining differences) |
 
 Neither step is releasable; the blockers are in SCORE.md.
 
