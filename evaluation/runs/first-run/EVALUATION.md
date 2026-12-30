@@ -11,7 +11,7 @@ Neither step is releasable; the blockers are in SCORE.md.
 
 ## What went well
 - Step 1 reproduces legacy closely: all 63 rules have a passing test, and 70 of 78 pages are identical. The owner accepted the other 8.
-- For the read-only pages built in step 2, the API now returns the same data as the .NET app in all 549 cases.
+- For the read-only pages built in step 2, the API now returns the same data as the .NET app in all 541 cases, running on SQL Server.
 - Planted faults were caught in both steps.
 
 ## What went badly
@@ -22,7 +22,7 @@ Neither step is releasable; the blockers are in SCORE.md.
   4. The manager could not get the unassigned list from the endpoint meant for it.
 - **One rule was marked tested when it was not.** RULE-050 is about managers, but its test signed in as an employee.
 - **Step 1's quality gates were mostly skipped:** 2 of 7 process points, 3 of 8 evidence points.
-- Step 2 has no sign-in, passwords or persistent database.
+- Step 2 has no sign-in or passwords, and its database runs only on the development machine.
 
 ## What this says about the plugin
 Little, so far. Most of its workflow was not run, so step 1's result cannot be credited to it, and there is no run without it to compare against.

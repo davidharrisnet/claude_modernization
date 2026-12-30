@@ -52,8 +52,8 @@
     63
    ],
    "sameOutput": [
-    549,
-    549
+    541,
+    541
    ],
    "features": [
     13.5,
@@ -70,7 +70,7 @@
   },
   "blockers": [
    "No real sign-in: anyone can send the test identity headers",
-   "No persistent database configured",
+   "The permanent database runs only on the development machine: no production server, backups or copy of the legacy data",
    "An account added by a manager cannot sign in: there are no passwords yet"
   ]
  }

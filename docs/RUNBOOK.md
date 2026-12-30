@@ -426,5 +426,7 @@ Start with step 1 only: it has a finished suite to judge against. The first run 
 | 2026-12-29 | Added the four metrics charts to Angular. One mistake on the way: Angular rejected how the canvases were looked up; the build caught it. | All four charts drawn, seed totals right |
 | 2026-12-29 | Split account management: user records now, passwords with the security stage. Decided by Claude, not reviewed by the owner. | 152 Spring, 15 Angular, 5 end-to-end pass; comparison 549 of 549 |
 | 2026-12-29 | Re-scored step 2 after the charts and accounts | Step 2: 65.0 |
+| 2026-12-30 | Owner chose SQL Server over TCP for the permanent database. Added it in Docker, with migrations and a separate low-permission login for the app. | 153 API and 5 end-to-end tests pass on it; comparison 541 of 541 |
+| 2026-12-30 | Problems on the way: loading rows one commit at a time was too slow; three tests assumed an empty database; the server needs 10 to 15 seconds after a restart. All fixed. | Tests can be repeated on one database |
 
 Sources: `docs/Modernization.html`, `SHORTFALLS.md` and `PLUGIN_SHORTCOMINGS.md` in the upgrade repo; `docs/` in the Spring repo; the Angular README; saved session transcripts.
