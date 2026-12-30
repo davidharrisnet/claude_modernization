@@ -2,6 +2,8 @@
 
 Draft 2, 2026-12-29. **Status: untested.** No one has run a conversion from this document alone. Until the rehearsal in section 9 passes, treat it as a proposed procedure, not a repeatable one.
 
+> **Superseded 2026-12-30 by the unattended script, `convert/README.md`.** This runbook describes the earlier conversion that a person steered. It is kept as the record of that work. The comparison of the plugin with plain prompts (section 11) was cancelled by the owner; the run `prompts-1` was abandoned.
+
 It turns the Master Antique Repair conversion (Web Forms 4.7.2 → ASP.NET Core MVC → Spring Boot + Angular) into ordered steps with prompts, approval gates and pass criteria. The first run was steered interactively and skipped several steps, so this runbook is **not a transcript of it**. Section 10 lists where the two differ.
 
 **Goal.** Evaluate Anthropic's code-modernization plugin and Claude prompts, separately and together, to determine the best way to upgrade legacy code. Section 11 describes the comparison.
@@ -448,6 +450,7 @@ Start with step 1 only: it has a finished suite to judge against. The first run 
 | 2026-12-29 | Added the four metrics charts to Angular. One mistake on the way: Angular rejected how the canvases were looked up; the build caught it. | All four charts drawn, seed totals right |
 | 2026-12-29 | Split account management: user records now, passwords with the security stage. Decided by Claude, not reviewed by the owner. | 152 Spring, 15 Angular, 5 end-to-end pass; comparison 549 of 549 |
 | 2026-12-29 | Re-scored step 2 after the charts and accounts | Step 2: 65.0 |
+| 2026-12-30 | The owner cancelled the comparison and asked for one unattended script, measured results and a rewritten paper | `convert/`, `evaluation/PROTOCOL.md`, `docs/paper/` |
 | 2026-12-30 | Owner chose SQL Server over TCP for the permanent database. Added it in Docker, with migrations and a separate low-permission login for the app. | 153 API and 5 end-to-end tests pass on it; comparison 541 of 541 |
 | 2026-12-30 | Problems on the way: loading rows one commit at a time was too slow; three tests assumed an empty database; the server needs 10 to 15 seconds after a restart. All fixed. | Tests can be repeated on one database |
 | 2026-12-30 | Built sign-in locally with Keycloak: sessions, sign-up, log off, two-step codes, temporary passwords. Decided by Claude, not reviewed by the owner or a security reviewer. | 192 API tests pass on H2 (1 skipped); on SQL Server all 192 pass, run in three groups; 17 Angular and 6 end-to-end pass; comparison 544 of 544 |
