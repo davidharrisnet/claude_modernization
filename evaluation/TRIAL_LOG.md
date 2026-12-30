@@ -10,5 +10,6 @@ Trial runs are never scored. Generated code is never repaired; only the script, 
 | 4 | Stage checks | Build commands started the Linux subsystem's shell | The script | Git's own shell is located explicitly |
 | 5 | Second stage's database | A LocalDB (SQL Server 2025) backup cannot be restored into SQL Server 2022 | The script's choice of image | SQL Server 2025 image |
 | 6 | Second project, preparation | The sample's first start left empty tables | The sample's own SQL scripts hard-code a database name | Names substituted in the private copy; seeding now fails loudly when a table is empty |
+| 7 | trial-1, map | A turn cut short by the plan's usage limit was not counted in time, tokens and cost | The script | Every turn is recorded before the wait. trial-1's first map turn is missing from its totals |
 
 Repairs 3 to 6 were found by testing the script's own parts, before the trial reached them.

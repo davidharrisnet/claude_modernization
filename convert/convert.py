@@ -104,6 +104,13 @@ class Run:
             events = [json.loads(x) for x in log.read_text(encoding="utf-8", errors="replace").splitlines() if x.startswith("{") and x.endswith("}")]
             d = next((e for e in reversed(events) if e.get("type") == "result"), {"is_error": True, "result": f"no result; exit code {code}; {err[-1500:]}"})
             d["session_id"] = session; text = str(d.get("result") or ""); began = any(e.get("type") == "assistant" for e in events)
+            sub = d.get("subagent_stats") or {}
+            models = d.get("modelUsage") or {}
+            limits = [e["rate_limit_info"].get("unifiedWindows", {}) for e in events if e.get("type") == "rate_limit_event"]
+            if limits: rec["planUsed"] = {k: v.get("utilization") for k, v in limits[-1].items()}
+            rec["turns"].append({"prompt": prompt[:300], "seconds": round(time.time() - t), "usd": round(d.get("total_cost_usd") or 0, 4), "error": bool(d.get("is_error")), "limit": bool(d.get("is_error") and LIMIT.search(text + err)),
+                "tokens": sum(m.get(k, 0) for m in models.values() for k in ("inputTokens", "outputTokens", "cacheReadInputTokens", "cacheCreationInputTokens")),
+                "outputTokens": sum(m.get("outputTokens", 0) for m in models.values()), "agents": sub.get("spawned", 0), "denied": len(d.get("permission_denials") or []), "session": session if began else resume, "exit": code, "log": log.name, "said": text[-1500:]})
             if d.get("is_error") and LIMIT.search(text + err):  # wait for the usage limit to reset, however long it takes
                 rec["limitWaits"] = rec.get("limitWaits", 0) + 1; self.save()
                 wait = max([600] + [e["rate_limit_info"].get("resetsAt", 0) - time.time() + 60 for e in events if e.get("type") == "rate_limit_event" and e["rate_limit_info"].get("status") not in ("allowed", "allowed_warning")])
@@ -111,13 +118,6 @@ class Run:
                 if began or not first: first = False; prompt = "Continue where you stopped." if began else prompt
                 else: session = str(uuid.uuid4())
                 continue
-            sub = d.get("subagent_stats") or {}
-            models = d.get("modelUsage") or {}
-            limits = [e["rate_limit_info"].get("unifiedWindows", {}) for e in events if e.get("type") == "rate_limit_event"]
-            if limits: rec["planUsed"] = {k: v.get("utilization") for k, v in limits[-1].items()}
-            rec["turns"].append({"prompt": prompt[:300], "seconds": round(time.time() - t), "usd": round(d.get("total_cost_usd") or 0, 4), "error": bool(d.get("is_error")),
-                "tokens": sum(m.get(k, 0) for m in models.values() for k in ("inputTokens", "outputTokens", "cacheReadInputTokens", "cacheCreationInputTokens")),
-                "outputTokens": sum(m.get("outputTokens", 0) for m in models.values()), "agents": sub.get("spawned", 0), "denied": len(d.get("permission_denials") or []), "session": session if began else resume, "exit": code, "log": log.name, "said": text[-1500:]})
             self.save(); return d
 
     def step(self, name, prompt, done, answers=()):
