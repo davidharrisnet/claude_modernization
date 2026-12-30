@@ -136,7 +136,7 @@ class Run:
                 text = self.choose(answers.pop(0) if answers else "other", name)
             d = self.claude(name, text if rec["turns"][-1]["session"] else prompt, rec["turns"][-1]["session"])
         rec.update(ok=bool(done()), finished=now()); self.save()
-        print(f"{now()} {name}: {'done' if rec['ok'] else 'NOT DONE'}, {rec.get('stops', 0)} stops, ${sum(x['usd'] for x in rec['turns']):.2f}", flush=True)
+        print(f"{now()} {name}: {'done' if rec['ok'] else 'NOT DONE'}, {rec.get('stops', 0)} stops, ${sum(x['usd'] for x in report.added({name: rec})[name]['turns']):.2f}", flush=True)
         subprocess.run(["git", "-C", str(self.dir), "add", "-A"], capture_output=True); subprocess.run(["git", "-C", str(self.dir), "commit", "-qm", name], capture_output=True)
         return rec["ok"]
 
@@ -223,4 +223,4 @@ if __name__ == "__main__":
         try: run.go(o.until)
         finally: report.write(run)
     if o.what == "report": report.write(run)
-    for k, v in run.state["steps"].items(): print(f"{k:34} {'ok' if v.get('ok') else 'NOT DONE' if v.get('finished') else 'running':9} stops {v.get('stops', 0)}  {sum(x['seconds'] for x in v['turns']) / 60:6.1f} min  ${sum(x['usd'] for x in v['turns']):.2f}")
+    for k, v in report.added(run.state["steps"]).items(): print(f"{k:34} {'ok' if v.get('ok') else 'NOT DONE' if v.get('finished') else 'running':9} stops {v.get('stops', 0)}  {sum(x['seconds'] for x in v['turns']) / 60:6.1f} min  ${sum(x['usd'] for x in v['turns']):.2f}")

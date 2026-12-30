@@ -10,6 +10,21 @@ def load(p, default=None):
     except (OSError, ValueError): return default
 
 
+def added(steps):
+    """What each turn added. Claude Code reports running totals for a session, so a resumed turn repeats the turns before it."""
+    out = {}; last = {}
+    for name, v in steps.items():
+        turns = []
+        for t in v["turns"]:
+            before = last.get(t.get("session"), {}) if t.get("session") else {}; new = dict(t)
+            if t["usd"] or t["tokens"]:  # a turn without a result reports nothing, and the next one includes it
+                for k in ("usd", "tokens", "outputTokens"): new[k] = max(0, t[k] - before.get(k, 0))
+                last[t.get("session")] = t
+            turns.append(new)
+        out[name] = {**v, "turns": turns}
+    return out
+
+
 def failed_names(f):
     try: root = ET.parse(f).getroot()
     except (ET.ParseError, OSError): return set()
@@ -36,7 +51,7 @@ def tests(folder):
 
 
 def write(run):
-    st, out, data = run.state, [], {"run": run.id, "stages": []}
+    st = {**run.state, "steps": added(run.state["steps"])}; out, data = [], {"run": run.id, "stages": []}
     add = out.append
     add(f"# Conversion report: {run.id}\n")
     add(f"Started {st['created']}, {'finished ' + st['finished'] if st.get('finished') else '**not finished**'}. Source: {st.get('source')}. Tools: " + "; ".join(f"{k} {v}" for k, v in st.get("tools", {}).items()) + f". Model: {run.s['model']}.\n")

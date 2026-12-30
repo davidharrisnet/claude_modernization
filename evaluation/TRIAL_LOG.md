@@ -10,8 +10,9 @@ Trial runs are never scored. Generated code is never repaired; only the script, 
 | 4 | Stage checks | Build commands started the Linux subsystem's shell | The script | Git's own shell is located explicitly |
 | 5 | Second stage's database | A LocalDB (SQL Server 2025) backup cannot be restored into SQL Server 2022 | The script's choice of image | SQL Server 2025 image |
 | 6 | Second project, preparation | The sample's first start left empty tables | The sample's own SQL scripts hard-code a database name | Names substituted in the private copy; seeding now fails loudly when a table is empty |
-| 7 | trial-1, map | A turn cut short by the plan's usage limit was not counted in time, tokens and cost | The script | Every turn is recorded before the wait. trial-1's first map turn is missing from its totals |
+| 7 | trial-1, map | A turn cut short by the plan's usage limit was not counted in time, tokens and cost | The script | Every turn is recorded before the wait. trial-1's first map turn is missing from its minutes; its cost is in the next turn's total (see 9) |
 | 8 | trial-1, preflight | The five preflight answers stayed open although the settings had them | Without a pop-up the plugin records open items and ends, so the script never got a question to answer | Known answers are given in the workspace's CLAUDE.md before the start, marked as not a person's |
+| 9 | trial-1, build | The model part was reported as $23.84 instead of $13.17 | Claude Code reports running totals when a session is resumed, and the script added them up | Reports count only what each turn added |
 
 Repairs 3 to 6 were found by testing the script's own parts, before the trial reached them.
 
