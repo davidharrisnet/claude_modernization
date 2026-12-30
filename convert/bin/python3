@@ -1,0 +1,3 @@
+#!/bin/sh
+# The plugin calls python3, which a normal Windows Python install does not have.
+exec py -3 "$@"
