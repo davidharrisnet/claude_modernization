@@ -1,0 +1,11 @@
+{
+ "name": "conversion-probe",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "probe": "node probe.mjs"
+ },
+ "dependencies": {
+  "playwright-core": "1.66.1"
+ }
+}

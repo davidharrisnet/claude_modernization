@@ -1,0 +1,501 @@
+{
+ "base": "http://localhost:5310",
+ "at": "2026-12-30T14:50:18.929Z",
+ "seconds": 48,
+ "parts": {
+  "view": {
+   "passed": 15,
+   "all": 15
+  },
+  "security": {
+   "passed": 21,
+   "all": 21
+  },
+  "business": {
+   "passed": 24,
+   "all": 24
+  }
+ },
+ "results": [
+  {
+   "group": "public",
+   "part": "view",
+   "name": "/ opens for anyone",
+   "ok": true,
+   "error": null,
+   "ms": 1835
+  },
+  {
+   "group": "public",
+   "part": "view",
+   "name": "/Account/Login opens for anyone",
+   "ok": true,
+   "error": null,
+   "ms": 763
+  },
+  {
+   "group": "public",
+   "part": "view",
+   "name": "/Account/CustomerSignUp opens for anyone",
+   "ok": true,
+   "error": null,
+   "ms": 1062
+  },
+  {
+   "group": "public",
+   "part": "view",
+   "name": "/Account/ForgotPassword opens for anyone",
+   "ok": true,
+   "error": null,
+   "ms": 2531
+  },
+  {
+   "group": "public",
+   "part": "security",
+   "name": "/CustomerView sends a stranger to the login page",
+   "ok": true,
+   "error": null,
+   "ms": 830
+  },
+  {
+   "group": "public",
+   "part": "security",
+   "name": "/EmployeeView sends a stranger to the login page",
+   "ok": true,
+   "error": null,
+   "ms": 771
+  },
+  {
+   "group": "public",
+   "part": "security",
+   "name": "/ManagerView sends a stranger to the login page",
+   "ok": true,
+   "error": null,
+   "ms": 872
+  },
+  {
+   "group": "accounts",
+   "part": "business",
+   "name": "sign-up creates a signed-in customer and an audit row",
+   "ok": true,
+   "error": null,
+   "ms": 9504
+  },
+  {
+   "group": "public",
+   "part": "security",
+   "name": "/SubmitRepair sends a stranger to the login page",
+   "ok": true,
+   "error": null,
+   "ms": 1031
+  },
+  {
+   "group": "accounts",
+   "part": "security",
+   "name": "the password is stored as an Identity hash",
+   "ok": true,
+   "error": null,
+   "ms": 325
+  },
+  {
+   "group": "public",
+   "part": "security",
+   "name": "/TicketDetailView sends a stranger to the login page",
+   "ok": true,
+   "error": null,
+   "ms": 987
+  },
+  {
+   "group": "public",
+   "part": "security",
+   "name": "/AuditLogView sends a stranger to the login page",
+   "ok": true,
+   "error": null,
+   "ms": 863
+  },
+  {
+   "group": "public",
+   "part": "security",
+   "name": "/Metrics sends a stranger to the login page",
+   "ok": true,
+   "error": null,
+   "ms": 832
+  },
+  {
+   "group": "accounts",
+   "part": "security",
+   "name": "logging off ends the session",
+   "ok": true,
+   "error": null,
+   "ms": 2841
+  },
+  {
+   "group": "customer",
+   "part": "business",
+   "name": "a repair request is trimmed, stored and audited",
+   "ok": true,
+   "error": null,
+   "ms": 4499
+  },
+  {
+   "group": "public",
+   "part": "view",
+   "name": "old .aspx addresses still work",
+   "ok": true,
+   "error": null,
+   "ms": 774
+  },
+  {
+   "group": "manager-employee",
+   "part": "business",
+   "name": "adding employee creates the account and an audit row",
+   "ok": true,
+   "error": null,
+   "ms": 3527
+  },
+  {
+   "group": "manager-customer",
+   "part": "business",
+   "name": "adding customer creates the account and an audit row",
+   "ok": true,
+   "error": null,
+   "ms": 3692
+  },
+  {
+   "group": "public",
+   "part": "view",
+   "name": "an unknown address goes home",
+   "ok": true,
+   "error": null,
+   "ms": 1005
+  },
+  {
+   "group": "customer",
+   "part": "view",
+   "name": "the customer sees the request and its state",
+   "ok": true,
+   "error": null,
+   "ms": 1093
+  },
+  {
+   "group": "public",
+   "part": "view",
+   "name": "the menu offers sign up and log in",
+   "ok": true,
+   "error": null,
+   "ms": 907
+  },
+  {
+   "group": "manager-employee",
+   "part": "business",
+   "name": "renaming employee is stored and audited",
+   "ok": true,
+   "error": null,
+   "ms": 1260
+  },
+  {
+   "group": "manager-customer",
+   "part": "business",
+   "name": "renaming customer is stored and audited",
+   "ok": true,
+   "error": null,
+   "ms": 1196
+  },
+  {
+   "group": "customer",
+   "part": "business",
+   "name": "an empty description is refused",
+   "ok": true,
+   "error": null,
+   "ms": 1311
+  },
+  {
+   "group": "accounts",
+   "part": "business",
+   "name": "a weak password is refused",
+   "ok": true,
+   "error": null,
+   "ms": 2614
+  },
+  {
+   "group": "public",
+   "part": "business",
+   "name": "login needs both fields",
+   "ok": true,
+   "error": null,
+   "ms": 1128
+  },
+  {
+   "group": "accounts",
+   "part": "business",
+   "name": "a different confirmation is refused",
+   "ok": true,
+   "error": null,
+   "ms": 1528
+  },
+  {
+   "group": "customer",
+   "part": "business",
+   "name": "2000 characters are accepted",
+   "ok": true,
+   "error": null,
+   "ms": 3118
+  },
+  {
+   "group": "manager-employee",
+   "part": "business",
+   "name": "deleting employee keeps the row and blocks the login",
+   "ok": true,
+   "error": null,
+   "ms": 3803
+  },
+  {
+   "group": "manager-customer",
+   "part": "business",
+   "name": "deleting customer keeps the row and blocks the login",
+   "ok": true,
+   "error": null,
+   "ms": 3897
+  },
+  {
+   "group": "accounts",
+   "part": "business",
+   "name": "a taken name is refused",
+   "ok": true,
+   "error": null,
+   "ms": 1951
+  },
+  {
+   "group": "accounts",
+   "part": "business",
+   "name": "an unknown name gets no reset link",
+   "ok": true,
+   "error": null,
+   "ms": 1194
+  },
+  {
+   "group": "public",
+   "part": "security",
+   "name": "a wrong password and an unknown user get the same message",
+   "ok": true,
+   "error": null,
+   "ms": 4575
+  },
+  {
+   "group": "manager-employee",
+   "part": "business",
+   "name": "saving without choosing employee asks to choose",
+   "ok": true,
+   "error": null,
+   "ms": 1992
+  },
+  {
+   "group": "manager-customer",
+   "part": "business",
+   "name": "saving without choosing customer asks to choose",
+   "ok": true,
+   "error": null,
+   "ms": 1841
+  },
+  {
+   "group": "customer",
+   "part": "business",
+   "name": "2001 characters are refused",
+   "ok": true,
+   "error": null,
+   "ms": 3515
+  },
+  {
+   "group": "public",
+   "part": "security",
+   "name": "an outside return address is not followed",
+   "ok": true,
+   "error": null,
+   "ms": 1997
+  },
+  {
+   "group": "customer",
+   "part": "security",
+   "name": "markup in a request is not stored",
+   "ok": true,
+   "error": null,
+   "ms": 2558
+  },
+  {
+   "group": "manager-view",
+   "part": "view",
+   "name": "choosing an employee lists that employee's tickets",
+   "ok": true,
+   "error": null,
+   "ms": 2257
+  },
+  {
+   "group": "repair",
+   "part": "business",
+   "name": "an employee takes a ticket",
+   "ok": true,
+   "error": null,
+   "ms": 2768
+  },
+  {
+   "group": "manager-view",
+   "part": "view",
+   "name": "unassigned tickets show the customer",
+   "ok": true,
+   "error": null,
+   "ms": 1177
+  },
+  {
+   "group": "manager-view",
+   "part": "view",
+   "name": "the audit log lists actions newest first",
+   "ok": true,
+   "error": null,
+   "ms": 1044
+  },
+  {
+   "group": "customer",
+   "part": "business",
+   "name": "other customers' requests are not shown",
+   "ok": true,
+   "error": null,
+   "ms": 3959
+  },
+  {
+   "group": "customer",
+   "part": "security",
+   "name": "a customer cannot open /EmployeeView",
+   "ok": true,
+   "error": null,
+   "ms": 805
+  },
+  {
+   "group": "manager-view",
+   "part": "view",
+   "name": "the metrics page draws its charts",
+   "ok": true,
+   "error": null,
+   "ms": 1732
+  },
+  {
+   "group": "customer",
+   "part": "security",
+   "name": "a customer cannot open /ManagerView",
+   "ok": true,
+   "error": null,
+   "ms": 801
+  },
+  {
+   "group": "repair",
+   "part": "business",
+   "name": "the employee completes it with a comment",
+   "ok": true,
+   "error": null,
+   "ms": 3751
+  },
+  {
+   "group": "customer",
+   "part": "security",
+   "name": "a customer cannot open /AuditLogView",
+   "ok": true,
+   "error": null,
+   "ms": 842
+  },
+  {
+   "group": "customer",
+   "part": "security",
+   "name": "a customer cannot open /Metrics",
+   "ok": true,
+   "error": null,
+   "ms": 779
+  },
+  {
+   "group": "manager-view",
+   "part": "view",
+   "name": "comment search finds a seeded comment",
+   "ok": true,
+   "error": null,
+   "ms": 2137
+  },
+  {
+   "group": "customer",
+   "part": "security",
+   "name": "a customer cannot open /TicketDetailView",
+   "ok": true,
+   "error": null,
+   "ms": 756
+  },
+  {
+   "group": "repair",
+   "part": "business",
+   "name": "the customer comments on the completed ticket",
+   "ok": true,
+   "error": null,
+   "ms": 2654
+  },
+  {
+   "group": "repair",
+   "part": "business",
+   "name": "an empty comment is not stored",
+   "ok": true,
+   "error": null,
+   "ms": 2314
+  },
+  {
+   "group": "accounts",
+   "part": "security",
+   "name": "five wrong passwords lock the account",
+   "ok": true,
+   "error": null,
+   "ms": 15544
+  },
+  {
+   "group": "repair",
+   "part": "business",
+   "name": "the employee comments on the completed ticket",
+   "ok": true,
+   "error": null,
+   "ms": 2382
+  },
+  {
+   "group": "repair",
+   "part": "view",
+   "name": "a new employee sees the empty text",
+   "ok": true,
+   "error": null,
+   "ms": 2785
+  },
+  {
+   "group": "repair",
+   "part": "view",
+   "name": "search shows the ticket with its people and comments",
+   "ok": true,
+   "error": null,
+   "ms": 3051
+  },
+  {
+   "group": "repair",
+   "part": "security",
+   "name": "an employee cannot open /ManagerView",
+   "ok": true,
+   "error": null,
+   "ms": 731
+  },
+  {
+   "group": "repair",
+   "part": "security",
+   "name": "an employee cannot open /AuditLogView",
+   "ok": true,
+   "error": null,
+   "ms": 725
+  },
+  {
+   "group": "repair",
+   "part": "security",
+   "name": "an employee cannot open /SubmitRepair",
+   "ok": true,
+   "error": null,
+   "ms": 729
+  }
+ ]
+}
