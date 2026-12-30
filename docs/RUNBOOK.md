@@ -269,14 +269,22 @@ Then plant one fault in a scratch copy and show that the comparison fails.
 
 **Also check the rule trace:** each rule's test must sign in as the role the rule names. RULE-050 is about managers, but its test used an employee, and it was still counted as tested.
 
-### 5.5 Security, sign-in and passwords (not started)
+### 5.5 Security, sign-in and passwords
 
-The target design is in this repo's `CLAUDE.md`, "Security stage". This section is a placeholder: write its steps when the work is done, not before. Known requirements:
+The design is in this repo's `CLAUDE.md`, "Security stage". What was built, and what was left out, is in the Spring repo's `docs/DECISIONS.md`, "Sign-in built". Everything runs on this machine; no cloud account is needed. Needs Docker.
 
-- Settle the open decisions there first (hostname, certificate, user CA).
-- Replace the temporary test sign-in. It accepts identity headers from anyone, so **the app must not be deployed while it is active**.
-- The new security chain must permit the server's internal ERROR dispatch, and `LiveServerStatusTest` must pass against it.
-- Test every role against every endpoint, and fail the build if an endpoint is missing from the matrix.
+1. Add a sign-in provider that speaks standard OIDC. The first run used Keycloak in Docker (`identity/keycloak.py up`).
+2. Let the API do the sign-in and hold the session. The browser gets only an HttpOnly cookie, never a token.
+3. Take roles only from the Users table. Bind each user to the provider's permanent id, never to a name.
+4. Move the temporary test sign-in into the test sources. Check that the jar doesn't contain it, and that the app refuses to start without sign-in settings.
+5. Test every role against every endpoint, and fail the build if an endpoint is missing from the matrix. `LiveServerStatusTest` must pass against the new security chain.
+6. Serve the Angular app from the API, so both share one address.
+7. Run the end-to-end tests with real sign-ins (`npm run e2e`): first password change, two-step code, sign-up, log off, and a deleted user losing access.
+8. Re-run every API test on SQL Server and repeat the data comparison (5.4).
+9. Start the packaged app on SQL Server and sign in as its first manager.
+10. Have someone who did not build it review the security. **Not done in the first run.**
+
+Allow for this: unit tests with a faked provider passed while real sign-ins still failed. Only the run against Keycloak found the missing admin permission and the refused rename.
 
 ## 6. Re-running the checks on the existing conversion
 
@@ -428,5 +436,8 @@ Start with step 1 only: it has a finished suite to judge against. The first run 
 | 2026-12-29 | Re-scored step 2 after the charts and accounts | Step 2: 65.0 |
 | 2026-12-30 | Owner chose SQL Server over TCP for the permanent database. Added it in Docker, with migrations and a separate low-permission login for the app. | 153 API and 5 end-to-end tests pass on it; comparison 541 of 541 |
 | 2026-12-30 | Problems on the way: loading rows one commit at a time was too slow; three tests assumed an empty database; the server needs 10 to 15 seconds after a restart. All fixed. | Tests can be repeated on one database |
+| 2026-12-30 | Built sign-in locally with Keycloak: sessions, sign-up, log off, two-step codes, temporary passwords. Decided by Claude, not reviewed by the owner or a security reviewer. | 192 API tests pass on H2 (1 skipped); on SQL Server all 192 pass, run in three groups; 17 Angular and 6 end-to-end pass; comparison 544 of 544 |
+| 2026-12-30 | Problems on the way: Keycloak refused account changes until its admin scope was added; it refused renames; its data folder was not writable, so the everyday container stopped. The new matrix check found four manager endpoints that no test covered. All fixed. | Packaged app on SQL Server: first manager signed in |
+| 2026-12-30 | Re-scored step 2 after sign-in | Step 2: 75.6 |
 
 Sources: `docs/Modernization.html`, `SHORTFALLS.md` and `PLUGIN_SHORTCOMINGS.md` in the upgrade repo; `docs/` in the Spring repo; the Angular README; saved session transcripts.

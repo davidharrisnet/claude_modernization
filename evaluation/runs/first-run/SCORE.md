@@ -43,27 +43,28 @@ Process followed:
 - partly: Transform per module (Modernization.html Table 3)
 - partly: Verify (Modernization.html Table 3)
 
-## Step 2: MVC to Spring Boot and Angular: 65.0 / 100
+## Step 2: MVC to Spring Boot and Angular: 75.6 / 100
 
 | Category | Measured | Points |
 |---|---|---|
-| Business rules tested and passing | 35 of 63 | 16.7 / 30 |
-| Output matches the source app | 541 of 541 | 25.0 / 25 |
-| Features present | 13.5 of 23 | 11.7 / 20 |
+| Business rules tested and passing | 43 of 63 | 20.5 / 30 |
+| Output matches the source app | 544 of 544 | 25.0 / 25 |
+| Features present | 19 of 23 | 16.5 / 20 |
 | Trustworthy evidence | 3 of 8 | 5.6 / 15 |
-| Process followed | 3 of 5 | 6.0 / 10 |
+| Process followed | 4 of 5 | 8.0 / 10 |
 
 **Not releasable because:**
-- No real sign-in: anyone can send the test identity headers
-- The permanent database runs only on the development machine: no production server, backups or copy of the legacy data
-- An account added by a manager cannot sign in: there are no passwords yet
+- No independent security review of the new sign-in
+- Runs only on the development machine: Keycloak in development mode over HTTP, no production servers, backups or copy of the legacy data
+- Client certificates for staff, required by the security design, are not built
 
 Features present:
 
 - yes: Home; customer, employee and manager pages; search; audit log (routes 1, 11 to 19, 21, 22) (ManagerController, TicketsController, app.routes.ts)
 - yes: Metrics (route 23) (metrics-view.ts: the four charts and every figure)
-- no: Login, sign-up, forgot and reset password, log off (routes 2 to 10) (temporary test identity only)
-- partly: Manage employees and customers (route 20) (add, rename and delete work; passwords do not)
+- yes: Login, sign-up, log off (5 routes) (SecurityConfig, identity/, end-to-end run)
+- no: Self-service forgot and reset password (4 routes) (managers issue temporary passwords instead)
+- yes: Manage employees and customers (route 20) (AccountsController, accounts-view.ts, end-to-end run)
 
 Trustworthy evidence:
 
@@ -79,7 +80,7 @@ Trustworthy evidence:
 Process followed:
 
 - yes: Contract and decisions (Spring docs/DECISIONS.md)
-- partly: Translate the API (passwords and sign-in deferred)
-- partly: Translate the UI (no sign-in or password screens; rules 056 and 057 have no test)
-- yes: Compare data with the .NET app (541 of 541 match, with the API on SQL Server; the owner accepted the rule on 2026-12-29, after the comparison was built)
-- no: Security and accounts (not started)
+- yes: Translate the API (AccountService done with the sign-in provider)
+- partly: Translate the UI (no self-service password reset)
+- yes: Compare data with the .NET app (544 of 544 match, with the API on SQL Server; the owner accepted the rule on 2026-12-29, after the comparison was built)
+- partly: Security and accounts (sign-in, sessions, roles and accounts done; staff certificates and an independent review are not)

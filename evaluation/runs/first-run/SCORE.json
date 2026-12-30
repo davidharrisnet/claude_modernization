@@ -38,25 +38,25 @@
  },
  {
   "step": "Step 2: MVC to Spring Boot and Angular",
-  "total": 65.0,
+  "total": 75.6,
   "points": {
-   "rules": 16.7,
+   "rules": 20.5,
    "sameOutput": 25.0,
-   "features": 11.7,
+   "features": 16.5,
    "evidence": 5.6,
-   "process": 6.0
+   "process": 8.0
   },
   "counts": {
    "rules": [
-    35,
+    43,
     63
    ],
    "sameOutput": [
-    541,
-    541
+    544,
+    544
    ],
    "features": [
-    13.5,
+    19.0,
     23
    ],
    "evidence": [
@@ -64,14 +64,14 @@
     8
    ],
    "process": [
-    3.0,
+    4.0,
     5
    ]
   },
   "blockers": [
-   "No real sign-in: anyone can send the test identity headers",
-   "The permanent database runs only on the development machine: no production server, backups or copy of the legacy data",
-   "An account added by a manager cannot sign in: there are no passwords yet"
+   "No independent security review of the new sign-in",
+   "Runs only on the development machine: Keycloak in development mode over HTTP, no production servers, backups or copy of the legacy data",
+   "Client certificates for staff, required by the security design, are not built"
   ]
  }
 ]
