@@ -72,5 +72,6 @@
  ],
  "sqlPort": 5390,
  "checkPort": 5410,
- "yardstick": "../../evaluation/probe/probe.mjs"
+ "yardstick": "../../evaluation/probe/probe.mjs",
+ "homePath": "/Default"
 }

@@ -33,7 +33,7 @@ class Run:
         self.results = self.dir.parent / "_results" / run_id  # outside the run: its sessions cannot read what is measured about them
         self.id, self.state_file = run_id, self.dir / "state.json"
         self.state = load(self.state_file) if self.state_file.exists() else {"run": run_id, "created": now(), "steps": {}}
-        spec = importlib.util.spec_from_file_location("project", self.file.parent / self.s["project"])
+        sys.path.insert(0, str(self.file.parent)); spec = importlib.util.spec_from_file_location("project", self.file.parent / self.s["project"])
         self.project = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.project)
 
     def save(self):

@@ -1,0 +1,75 @@
+{
+ "project": "eshop.py",
+ "runsFolder": "%USERPROFILE%/Documents/dev/conversion-runs",
+ "sourceRepo": "%USERPROFILE%/Documents/dev/conversion-runs/_sources/eshop",
+ "sourceCommit": "9481e00",
+ "builtSite": "%USERPROFILE%/Documents/dev/conversion-runs/_sources/eshop-built/src/eShopLegacyWebForms",
+ "legacyPort": 5330,
+ "model": "claude-opus-5-6",
+ "maxMinutesPerTurn": 180,
+ "maxAnswersPerStep": 5,
+ "maxFixRounds": 2,
+ "hidden": [
+  "%USERPROFILE%/Documents/dev/master-antique-repair",
+  "%USERPROFILE%/Documents/dev/master-antique-repair-upgrade",
+  "%USERPROFILE%/Documents/dev/master-antique-repair-spring",
+  "%USERPROFILE%/Documents/dev/master-antique-repair-angular",
+  "%USERPROFILE%/Documents/dev/claude_modernization/docs",
+  "%USERPROFILE%/Documents/dev/claude_modernization/evaluation",
+  "%USERPROFILE%/Documents/dev/aspnet"
+ ],
+ "path": [
+  "%LOCALAPPDATA%/Microsoft/dotnet",
+  "%USERPROFILE%/tools/node-v24.24.0-win-x64",
+  "%USERPROFILE%/tools/jdk-21.0.13.1+2/bin"
+ ],
+ "env": {
+  "DOTNET_ROOT": "%LOCALAPPDATA%/Microsoft/dotnet",
+  "JAVA_HOME": "%USERPROFILE%/tools/jdk-21.0.13.1+2"
+ },
+ "tools": {
+  "claude": "claude --version",
+  "dotnet": "dotnet --version",
+  "java": "java -version",
+  "node": "node --version",
+  "maven": "mvn -v",
+  "python": "py -3 --version"
+ },
+ "stages": [
+  {
+   "key": "net",
+   "system": "eshop",
+   "title": "Web Forms to ASP.NET Core MVC",
+   "target": "ASP.NET Core MVC on .NET 10, EF Core, SQL Server",
+   "requirements": [
+    "Target: one ASP.NET Core MVC application on .NET 10 with EF Core on SQL Server.",
+    "Observable behavior stays the same: addresses, messages, redirects and stored rows, known defects included.",
+    "The plan's build units are the architectural parts, in this order: `model` (database, entities, repositories), `business` (services and rules), `web` (controllers, views, configuration and everything else a browser sees). Use exactly these three module names, all with the transform command.",
+    "`web` is the application that runs, and references the other two.",
+    "Report security weaknesses; do not fix them.",
+    "The new database keeps the original's table, column and key names, types and stored values, so rows can be compared one to one. Added tables are allowed.",
+    "Leave `modernized/eshop/run.json`: {\"build\": \"...\", \"prepare\": \"...\", \"start\": \"...\"}. The commands run with Git Bash in that folder and may use {source_db}, {db} and {port}; DB_SERVER, DB_USER and DB_PASSWORD are in the environment (an empty user means Windows sign-in). `build` compiles for release; `prepare` creates the new database {db} on that server and copies every row of the original database {source_db} into it, only reading {source_db}; `start` serves the app over plain HTTP at http://localhost:{port}/ in the foreground on database {db}. Test all three on a new database before you call the last build unit finished."
+   ]
+  },
+  {
+   "key": "spring",
+   "system": "eshop-net",
+   "from": "eshop",
+   "title": "ASP.NET Core MVC to Spring Boot and Angular",
+   "target": "Java 21, Spring Boot 4, Angular, SQL Server",
+   "requirements": [
+    "Target: a Java 21 Spring Boot REST API and an Angular front end that the API serves, on SQL Server.",
+    "Observable behavior stays the same as the original app: data, rules, messages, screens and page addresses, known defects included.",
+    "The plan's build units are the architectural parts, in this order: `model` (JPA entities, repositories, schema migrations), `controller` (services, rules and REST endpoints), `view` (the Angular app), `configuration` (settings and packaging). Use exactly these four module names, all with the transform command.",
+    "The view needs end-to-end browser tests of every screen and main action.",
+    "The new database keeps the original's table, column and key names, types and stored values, so rows can be compared one to one. Added tables are allowed.",
+    "Leave `modernized/eshop-net/run.json`: {\"build\": \"...\", \"prepare\": \"...\", \"start\": \"...\"}. The commands run with Git Bash in that folder and may use {source_db}, {db} and {port}; DB_SERVER, DB_USER and DB_PASSWORD are in the environment (an empty user means Windows sign-in). `build` compiles for release; `prepare` creates the new database {db} on that server and copies every row of the original database {source_db} into it, only reading {source_db}; `start` serves the app over plain HTTP at http://localhost:{port}/ in the foreground on database {db}. Test all three on a new database before you call the last build unit finished."
+   ]
+  }
+ ],
+ "sqlPort": 5391,
+ "checkPort": 5420,
+ "yardstick": "../../evaluation/probe/probe-eshop.mjs",
+ "homePath": "/",
+ "sourceFolder": "src/eShopLegacyWebForms"
+}

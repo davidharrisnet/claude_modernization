@@ -9,5 +9,6 @@ Trial runs are never scored. Generated code is never repaired; only the script, 
 | 3 | Checker, calibration | 5 of 60 checks failed on the original application | The checks: lost dashes in database output, a tab not opened, a message the original never shows | Checks corrected, then 60 of 60 twice in a row |
 | 4 | Stage checks | Build commands started the Linux subsystem's shell | The script | Git's own shell is located explicitly |
 | 5 | Second stage's database | A LocalDB (SQL Server 2025) backup cannot be restored into SQL Server 2022 | The script's choice of image | SQL Server 2025 image |
+| 6 | Second project, preparation | The sample's first start left empty tables | The sample's own SQL scripts hard-code a database name | Names substituted in the private copy; seeding now fails loudly when a table is empty |
 
-Repairs 3 to 5 were found by testing the script's own parts, before the trial reached them.
+Repairs 3 to 6 were found by testing the script's own parts, before the trial reached them.

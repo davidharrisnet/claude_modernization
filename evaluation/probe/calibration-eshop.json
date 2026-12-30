@@ -1,0 +1,177 @@
+{
+ "base": "http://localhost:5330",
+ "at": "2026-12-30T15:08:26.751Z",
+ "seconds": 11,
+ "parts": {
+  "view": {
+   "passed": 7,
+   "all": 7
+  },
+  "business": {
+   "passed": 13,
+   "all": 13
+  }
+ },
+ "results": [
+  {
+   "group": "eshop",
+   "part": "view",
+   "name": "the home page lists the first ten products in order",
+   "ok": true,
+   "error": null,
+   "ms": 1324
+  },
+  {
+   "group": "eshop",
+   "part": "view",
+   "name": "the pager shows the total",
+   "ok": true,
+   "error": null,
+   "ms": 124
+  },
+  {
+   "group": "eshop",
+   "part": "view",
+   "name": "the second page shows the next products",
+   "ok": true,
+   "error": null,
+   "ms": 522
+  },
+  {
+   "group": "eshop",
+   "part": "business",
+   "name": "a missing name is refused",
+   "ok": true,
+   "error": null,
+   "ms": 1680
+  },
+  {
+   "group": "eshop",
+   "part": "business",
+   "name": "a new product is stored with every value",
+   "ok": true,
+   "error": null,
+   "ms": 2210
+  },
+  {
+   "group": "eshop",
+   "part": "business",
+   "name": "the new product takes the next number",
+   "ok": true,
+   "error": null,
+   "ms": 87
+  },
+  {
+   "group": "eshop",
+   "part": "view",
+   "name": "a product address opens its details",
+   "ok": true,
+   "error": null,
+   "ms": 695
+  },
+  {
+   "group": "eshop",
+   "part": "business",
+   "name": "a negative price is refused",
+   "ok": true,
+   "error": null,
+   "ms": 1050
+  },
+  {
+   "group": "eshop",
+   "part": "business",
+   "name": "an edit is stored and keeps the rest",
+   "ok": true,
+   "error": null,
+   "ms": 1288
+  },
+  {
+   "group": "eshop",
+   "part": "business",
+   "name": "a price above one million is refused",
+   "ok": true,
+   "error": null,
+   "ms": 1018
+  },
+  {
+   "group": "eshop",
+   "part": "business",
+   "name": "a deleted product is gone",
+   "ok": true,
+   "error": null,
+   "ms": 943
+  },
+  {
+   "group": "eshop",
+   "part": "view",
+   "name": "the links on the list open edit, details and delete",
+   "ok": true,
+   "error": null,
+   "ms": 2389
+  },
+  {
+   "group": "eshop",
+   "part": "business",
+   "name": "a price that is not a number is refused",
+   "ok": true,
+   "error": null,
+   "ms": 987
+  },
+  {
+   "group": "eshop",
+   "part": "view",
+   "name": "the picture of a product loads",
+   "ok": true,
+   "error": null,
+   "ms": 607
+  },
+  {
+   "group": "eshop",
+   "part": "view",
+   "name": "About and Contact open",
+   "ok": true,
+   "error": null,
+   "ms": 133
+  },
+  {
+   "group": "eshop",
+   "part": "business",
+   "name": "a price with three decimals is refused",
+   "ok": true,
+   "error": null,
+   "ms": 900
+  },
+  {
+   "group": "eshop",
+   "part": "business",
+   "name": "a stock above ten million is refused",
+   "ok": true,
+   "error": null,
+   "ms": 866
+  },
+  {
+   "group": "eshop",
+   "part": "business",
+   "name": "a negative restock level is refused",
+   "ok": true,
+   "error": null,
+   "ms": 837
+  },
+  {
+   "group": "eshop",
+   "part": "business",
+   "name": "a fractional maximum stock is refused",
+   "ok": true,
+   "error": null,
+   "ms": 834
+  },
+  {
+   "group": "eshop",
+   "part": "business",
+   "name": "the limits themselves are accepted",
+   "ok": true,
+   "error": null,
+   "ms": 970
+  }
+ ]
+}
