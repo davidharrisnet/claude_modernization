@@ -421,5 +421,7 @@ Start with step 1 only: it has a finished suite to judge against. The first run 
 | 2026-12-29 | Added the `/run-conversion` command and `evaluation/setup_run.py` | Setup works; `next` and `score` not run yet |
 | 2026-12-29 | Created the run `prompts-1` (plain prompts, step 1) in `../conversion-runs/prompts-1` | Legacy source exported: 239 of 239 files. Waiting for its first session |
 | 2026-12-29 | Created the run `plugin-1` (plugin, step 1) in `../conversion-runs/plugin-1` | Same runbook text and legacy source as `prompts-1`. Waiting for its first session |
+| 2026-12-29 | Owner chose plugin version 1.2.0, the published one, for the plugin runs | Recorded in `plugin-1/STATE.md` |
+| 2026-12-29 | `/run-conversion next` now continues through steps and stops only when a person is needed | Copied to both runs before either started |
 
 Sources: `docs/Modernization.html`, `SHORTFALLS.md` and `PLUGIN_SHORTCOMINGS.md` in the upgrade repo; `docs/` in the Spring repo; the Angular README; saved session transcripts.
