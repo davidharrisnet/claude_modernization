@@ -1,0 +1,110 @@
+{
+ "step": "Step 1: Web Forms to ASP.NET Core MVC",
+ "rules": {
+  "total": 63,
+  "trx": [
+   "master-antique-repair-upgrade/analysis/antique-repair/equivalence/verify/new-full.trx",
+   "master-antique-repair-upgrade/analysis/antique-repair/equivalence/verify/new-throttle.trx"
+  ]
+ },
+ "sameOutput": {
+  "file": "master-antique-repair-upgrade/analysis/antique-repair/equivalence/EQUIVALENCE.json",
+  "approvals": "master-antique-repair-upgrade/analysis/antique-repair/equivalence/cases.json"
+ },
+ "features": [
+  {
+   "item": "23 routes",
+   "answer": "yes",
+   "source": "Spring docs/CONTRACT-INVENTORY.md",
+   "count": 23
+  },
+  {
+   "item": "Mobile view",
+   "answer": "no",
+   "source": "SHORTFALLS.md SF-UI-05"
+  }
+ ],
+ "evidence": [
+  {
+   "item": "Tests passed on the source app before new code",
+   "answer": "no",
+   "source": "Modernization.html 5.3: the first legacy run came after the port"
+  },
+  {
+   "item": "Rules re-checked by a second agent",
+   "answer": "no",
+   "source": "Modernization.html Table 3"
+  },
+  {
+   "item": "Rules reviewed by a person",
+   "answer": "no",
+   "source": "Modernization.html Table 3"
+  },
+  {
+   "item": "A planted fault was caught",
+   "answer": "yes",
+   "source": "Modernization.html 5.4"
+  },
+  {
+   "item": "Inputs not used while building",
+   "answer": "yes",
+   "source": "VERIFICATION.md: 24 fresh inputs"
+  },
+  {
+   "item": "Every accepted difference approved by a person",
+   "answer": "yes",
+   "source": "cases.json approvedBy: all 8"
+  },
+  {
+   "item": "Verified in a fresh session",
+   "answer": "no",
+   "source": "Modernization.html Table 3"
+  },
+  {
+   "item": "Mutation testing",
+   "answer": "no",
+   "source": "SHORTFALLS.md SF-TEST-02"
+  }
+ ],
+ "process": [
+  {
+   "item": "Intent and preflight",
+   "answer": "partly",
+   "source": "Modernization.html Table 3"
+  },
+  {
+   "item": "Assess and map",
+   "answer": "no",
+   "source": "Modernization.html Table 3"
+  },
+  {
+   "item": "Extract rules",
+   "answer": "partly",
+   "source": "Modernization.html Table 3"
+  },
+  {
+   "item": "Review rules",
+   "answer": "no",
+   "source": "Modernization.html Table 3"
+  },
+  {
+   "item": "Brief",
+   "answer": "no",
+   "source": "Modernization.html Table 3"
+  },
+  {
+   "item": "Transform per module",
+   "answer": "partly",
+   "source": "Modernization.html Table 3"
+  },
+  {
+   "item": "Verify",
+   "answer": "partly",
+   "source": "Modernization.html Table 3"
+  }
+ ],
+ "blockers": [
+  "Overall plugin verdict is NOT PROVEN (VERIFICATION.md)",
+  "Production key storage for sign-in cookies is not configured (SF-SEC-04)"
+ ]
+}

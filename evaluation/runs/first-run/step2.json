@@ -1,0 +1,137 @@
+{
+ "step": "Step 2: MVC to Spring Boot and Angular",
+ "rules": {
+  "total": 63,
+  "list": [
+   1,
+   2,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   49,
+   50,
+   51,
+   52,
+   53,
+   55,
+   58
+  ],
+  "source": "Spring docs/RULE-TRACE.md"
+ },
+ "sameOutput": {
+  "file": "master-antique-repair-spring/equivalence/runs/03-after-fixes/summary.json"
+ },
+ "features": [
+  {
+   "item": "Home; customer, employee and manager pages; search; audit log (routes 1, 11 to 19, 21, 22)",
+   "answer": "yes",
+   "source": "ManagerController, TicketsController, app.routes.ts",
+   "count": 12
+  },
+  {
+   "item": "Metrics: figures shown as tables, no charts (route 23)",
+   "answer": "partly",
+   "source": "manager-view.ts"
+  },
+  {
+   "item": "Login, sign-up, forgot and reset password, log off (routes 2 to 10)",
+   "answer": "no",
+   "source": "temporary test identity only",
+   "count": 9
+  },
+  {
+   "item": "Manage employees and customers (route 20)",
+   "answer": "no",
+   "source": "Spring docs/DECISIONS.md"
+  }
+ ],
+ "evidence": [
+  {
+   "item": "Tests passed on the source app before new code",
+   "answer": "no",
+   "source": "the comparison was built after the API"
+  },
+  {
+   "item": "Rules re-checked by a second agent",
+   "answer": "no",
+   "source": "Spring docs/RULE-TRACE.md"
+  },
+  {
+   "item": "Rules reviewed by a person",
+   "answer": "no",
+   "source": "inherited from step 1, never reviewed"
+  },
+  {
+   "item": "A planted fault was caught",
+   "answer": "yes",
+   "source": "equivalence/runs/04-planted-fault: 19 cases failed"
+  },
+  {
+   "item": "Inputs not used while building",
+   "answer": "yes",
+   "source": "EXTRACTION-RULE.md: ids and searches added for the comparison"
+  },
+  {
+   "item": "Every accepted difference approved by a person",
+   "answer": "yes",
+   "source": "Spring docs/DECISIONS.md: D1 to D3, delegated by the owner; the comparison needed no approvals"
+  },
+  {
+   "item": "Verified in a fresh session",
+   "answer": "no",
+   "source": "same session built, fixed and compared"
+  },
+  {
+   "item": "Mutation testing",
+   "answer": "no",
+   "source": "not run"
+  }
+ ],
+ "process": [
+  {
+   "item": "Contract and decisions",
+   "answer": "yes",
+   "source": "Spring docs/DECISIONS.md"
+  },
+  {
+   "item": "Translate the API",
+   "answer": "partly",
+   "source": "AccountService deferred"
+  },
+  {
+   "item": "Translate the UI",
+   "answer": "partly",
+   "source": "no account screens or charts; rules not all traced"
+  },
+  {
+   "item": "Compare data with the .NET app",
+   "answer": "partly",
+   "source": "done, but the owner has not reviewed the rule"
+  },
+  {
+   "item": "Security and accounts",
+   "answer": "no",
+   "source": "not started"
+  }
+ ],
+ "blockers": [
+  "No real sign-in: anyone can send the test identity headers",
+  "No persistent database configured",
+  "Users cannot be added, edited or deleted"
+ ]
+}

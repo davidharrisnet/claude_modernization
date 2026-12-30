@@ -1,10 +1,16 @@
 # Conversion runbook
 
-Draft 1, 2026-12-29. **Status: untested.** No one has run a conversion from this document alone. Until the rehearsal in section 9 passes, treat it as a proposed procedure, not a repeatable one.
+Draft 2, 2026-12-29. **Status: untested.** No one has run a conversion from this document alone. Until the rehearsal in section 9 passes, treat it as a proposed procedure, not a repeatable one.
 
 It turns the Master Antique Repair conversion (Web Forms 4.7.2 → ASP.NET Core MVC → Spring Boot + Angular) into ordered steps with prompts, approval gates and pass criteria. The first run was steered interactively and skipped several steps, so this runbook is **not a transcript of it**. Section 10 lists where the two differ.
 
+**Goal.** Evaluate Anthropic's code-modernization plugin and Claude prompts, separately and together, to determine the best way to upgrade legacy code. Section 11 describes the comparison.
+
+**What this app alone can show:** which approach works best *here*. It is one small app, and Claude has already converted it. A general answer needs the same comparison on at least one other legacy system.
+
 **What "repeatable" means here.** Agent output varies between runs, so the same prompts will not give the same code. The aim is that a fresh run passes the same checks, with every difference recorded.
+
+To run it, type `/run-conversion setup <run-id> <variant>` in this repo (section 11). The command follows this document one gate at a time.
 
 How to read it:
 
@@ -204,7 +210,7 @@ and a recommendation. Write no Spring code.
 | D2 | Employee can take a ticket another employee holds (LD-03) | Reproduce |
 | D3 | Invalid completion comment gives HTTP 500 (LD-02) | Reproduce |
 | D4 | How to reuse the acceptance suite | A driver was planned but didn't work; replaced by tests named after the rules |
-| D5 | Replacement for HTML snapshots | Compare the data on each page. **Not built.** |
+| D5 | Replacement for HTML snapshots | Compare the data on each page (5.4) |
 
 ### 5.2 Translate the API
 
@@ -221,6 +227,7 @@ or dates, in docs/DECISIONS.md. Do not fake a part that must wait for security: 
 
 - Each of the 63 rules has a line in `docs/RULE-TRACE.md`: tested, partly tested, changed, deferred or not carried over.
 - The seed reproduces the legacy counts (77 / 26 / 8/8/8).
+- The data comparison (5.4) has run on the slice.
 - Status codes are tested over **real HTTP** as well as MockMvc. MockMvc hid a bug that turned every 403, 400 and 500 into a 401.
 - Validation errors are tested without a surrounding test transaction. One hid a second bug that turned 400s into 500s.
 
@@ -234,20 +241,33 @@ convenience only. Add unit tests, and an end-to-end test against the live, seede
 
 **Pass:** unit and end-to-end tests pass, and each presentation rule is traced to a test. The first run has not done that tracing.
 
-### 5.4 Compare data with the .NET app (not built yet)
+### 5.4 Compare data with the .NET app
 
-Do this **before** security, so differences aren't confused with sign-in changes.
+Do this **after each API slice**, not at the end, and before security. In the first run it was built last and found four gaps that 122 passing tests had missed.
+
+The tool is `equivalence/compare_data.py` in the Spring repo; its rule is `equivalence/EXTRACTION-RULE.md`. It copies the legacy data to a new database, gives both apps the same rows, and compares every field. From the Spring repo:
+
+```bash
+py -3 equivalence/compare_data.py --catalog <new database name> --out equivalence/runs/<new folder>
+```
+
+It needs the .NET app already built, takes about 40 seconds once the database exists, and never overwrites earlier evidence. Reusing a catalog is fine, but don't run two comparisons on one catalog at once: each login adds an audit row.
+
+For a new conversion, build one with this prompt:
 
 ```text
-Write a proposed per-page data extraction rule for the upgraded .NET app and the Spring API:
-which fields each page shows, how they are ordered, and what may be masked. Stop for review.
-Once approved, load both apps with the same rows, extract, compare, and report every
-difference. Plant one fault to show the comparison can fail. Do not approve differences.
+Write a proposed per-page data extraction rule for the source app and the new API: which
+fields each page shows, their order, and what may be made equal first. Stop for review.
+Once approved, load both apps with the same rows, compare, and report every difference.
+A field the page shows and the API lacks is a difference. Do not approve differences.
+Then plant one fault in a scratch copy and show that the comparison fails.
 ```
 
 **GATE:** approve the extraction rule, then each difference.
 
 **Pass:** no unapproved differences, and the planted fault is detected.
+
+**Also check the rule trace:** each rule's test must sign in as the role the rule names. RULE-050 is about managers, but its test used an employee, and it was still counted as tested.
 
 ### 5.5 Security and account management (not started)
 
@@ -313,10 +333,10 @@ py -3 <plugin>/scripts/compare.py "$RUN/cases.json" --out "$RUN/EQUIVALENCE.json
 export JAVA_HOME="C:/Users/Bilbo/tools/jdk-21.0.13.1+2"
 export PATH="/c/Users/Bilbo/tools/node-v24.24.0-win-x64:$PATH"
 
-mvn -f master-antique-repair-spring/api/pom.xml test     # recorded: 122 tests, 0 failures
+mvn -f master-antique-repair-spring/api/pom.xml test     # recorded: 123 tests, 0 failures
 cd master-antique-repair-angular
 npm ci
-npx ng test --watch=false                                # recorded: 9 passed
+npx ng test --watch=false                                # recorded: 11 passed
 npm run e2e                                              # recorded: 4 passed
 ```
 
@@ -340,7 +360,7 @@ npm run e2e                                              # recorded: 4 passed
 - Planted-fault results
 - The decision log and shortfall register, waived gates included
 
-Commit these at each accepted gate. At the time of writing, the step 1 port and its evidence are uncommitted, and the step 2 repos have no remote.
+Commit these at each accepted gate. At the time of writing, step 1 is committed locally but not pushed, and the step 2 repos have no remote.
 
 ## 9. Rehearsal: is this runbook repeatable?
 
@@ -352,7 +372,7 @@ Commit these at each accepted gate. At the time of writing, the step 1 port and 
 
 **Pass:** the locked suite passes, no unapproved differences remain, and no unplanned prompt was needed. One success on this small app shows the procedure can be followed again here. It does not show that it transfers to another system.
 
-Rehearse step 1 on its own first. Step 2 can't be fully rehearsed until 5.4 and 5.5 exist.
+Rehearse step 1 on its own first. Step 2 can't be fully rehearsed until 5.5 exists.
 
 ## 10. How the first run differed
 
@@ -364,7 +384,40 @@ Rehearse step 1 on its own first. Step 2 can't be fully rehearsed until 5.4 and 
 | One module at a time | The whole app was ported at once |
 | Verification in a fresh session | The recorded scripts ran in the session that did the work |
 | Only a person approves differences | The agent approved three; the owner later reviewed and accepted all eight |
-| Data comparison before security | Not built |
+| Data comparison after each API slice | Built last, after all the endpoints |
 | Prompts are logged | Only in session transcripts |
+
+## 11. Comparing the plugin with prompts
+
+The aim is to find out which way of working converts best. One run can't show that, so run the same conversion in variants and score each with `evaluation/RUBRIC.md`.
+
+| Variant | Step 1 analysis and build | Everything else |
+|---|---|---|
+| `plugin` | Plugin commands as in section 4, every gate kept | The same |
+| `prompts` | No plugin. The prompts in 4.2 and 4.4 with plugin references removed; then "List the business rules with file and line", "Port `<module>`" and the 4.6 review prompt | The same |
+| `hybrid` | Plugin for rules, comparison and verification; plain prompts for building | The same |
+
+To keep the comparison fair:
+
+- Keep the legacy commit, model, tool versions, rules (section 1) and gates the same.
+- Judge every run with the **first run's** acceptance suite, which the run must not see.
+- Score in a fresh session, not the one that built it.
+- Run each variant more than once. Agent output varies, so a small gap between single runs means nothing.
+- Record time, tokens and cost beside the score.
+- Change one thing in the runbook at a time, and note its version in the record sheet.
+
+Start with step 1 only: it has a finished suite to judge against. The first run is a reference point, not a variant, because it skipped most of the plugin's gates.
+
+## 12. Action log
+
+| Date | Action | Result |
+|---|---|---|
+| 2026-12-29 | Built the data comparison (5.4). Two setup failures first: an SQL Server option missing from `sqlcmd`, and `JAVA_HOME` not set. Both are fixed in the script. | 540 cases: 251 same, 289 different |
+| 2026-12-29 | Found four gaps in the API and one mislabeled test (RULE-050). Fixed them in the API and Angular without widening any permission. | 544 of 544 the same |
+| 2026-12-29 | Planted a fault (reversed ticket order) in a scratch copy | Caught: 19 cases differed |
+| 2026-12-29 | Re-ran all step 2 tests. Two new tests and one end-to-end test had mistakes of their own; corrected. | 123 Spring, 11 Angular, 4 end-to-end pass |
+| 2026-12-29 | Wrote the rubric and scored the first run | Step 1: 82.6. Step 2: 59.4 |
+| 2026-12-29 | Added the `/run-conversion` command and `evaluation/setup_run.py` | Setup works; `next` and `score` not run yet |
+| 2026-12-29 | Created the run `prompts-1` (plain prompts, step 1) in `../conversion-runs/prompts-1` | Legacy source exported: 239 of 239 files. Waiting for its first session |
 
 Sources: `docs/Modernization.html`, `SHORTFALLS.md` and `PLUGIN_SHORTCOMINGS.md` in the upgrade repo; `docs/` in the Spring repo; the Angular README; saved session transcripts.
