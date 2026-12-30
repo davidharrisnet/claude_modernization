@@ -269,7 +269,7 @@ Then plant one fault in a scratch copy and show that the comparison fails.
 
 **Also check the rule trace:** each rule's test must sign in as the role the rule names. RULE-050 is about managers, but its test used an employee, and it was still counted as tested.
 
-### 5.5 Security and account management (not started)
+### 5.5 Security, sign-in and passwords (not started)
 
 The target design is in this repo's `CLAUDE.md`, "Security stage". This section is a placeholder: write its steps when the work is done, not before. Known requirements:
 
@@ -423,5 +423,8 @@ Start with step 1 only: it has a finished suite to judge against. The first run 
 | 2026-12-29 | Created the run `plugin-1` (plugin, step 1) in `../conversion-runs/plugin-1` | Same runbook text and legacy source as `prompts-1`. Waiting for its first session |
 | 2026-12-29 | Owner chose plugin version 1.2.0, the published one, for the plugin runs | Recorded in `plugin-1/STATE.md` |
 | 2026-12-29 | `/run-conversion next` now continues through steps and stops only when a person is needed | Copied to both runs before either started |
+| 2026-12-29 | Added the four metrics charts to Angular. One mistake on the way: Angular rejected how the canvases were looked up; the build caught it. | All four charts drawn, seed totals right |
+| 2026-12-29 | Split account management: user records now, passwords with the security stage. Decided by Claude, not reviewed by the owner. | 152 Spring, 15 Angular, 5 end-to-end pass; comparison 549 of 549 |
+| 2026-12-29 | Re-scored step 2 after the charts and accounts | Step 2: 65.0 |
 
 Sources: `docs/Modernization.html`, `SHORTFALLS.md` and `PLUGIN_SHORTCOMINGS.md` in the upgrade repo; `docs/` in the Spring repo; the Angular README; saved session transcripts.

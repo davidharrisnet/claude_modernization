@@ -23,18 +23,26 @@
    39,
    40,
    41,
+   42,
+   46,
+   47,
+   48,
    49,
    50,
    51,
    52,
    53,
    55,
-   58
+   58,
+   59,
+   60,
+   61,
+   62
   ],
   "source": "Spring docs/RULE-TRACE.md"
  },
  "sameOutput": {
-  "file": "master-antique-repair-spring/equivalence/runs/03-after-fixes/summary.json"
+  "file": "master-antique-repair-spring/equivalence/runs/05-account-management/summary.json"
  },
  "features": [
   {
@@ -44,9 +52,9 @@
    "count": 12
   },
   {
-   "item": "Metrics: figures shown as tables, no charts (route 23)",
-   "answer": "partly",
-   "source": "manager-view.ts"
+   "item": "Metrics (route 23)",
+   "answer": "yes",
+   "source": "metrics-view.ts: the four charts and every figure"
   },
   {
    "item": "Login, sign-up, forgot and reset password, log off (routes 2 to 10)",
@@ -56,8 +64,8 @@
   },
   {
    "item": "Manage employees and customers (route 20)",
-   "answer": "no",
-   "source": "Spring docs/DECISIONS.md"
+   "answer": "partly",
+   "source": "add, rename and delete work; passwords do not"
   }
  ],
  "evidence": [
@@ -111,17 +119,17 @@
   {
    "item": "Translate the API",
    "answer": "partly",
-   "source": "AccountService deferred"
+   "source": "passwords and sign-in deferred"
   },
   {
    "item": "Translate the UI",
    "answer": "partly",
-   "source": "no account screens or charts; rules not all traced"
+   "source": "no sign-in or password screens; rules 056 and 057 have no test"
   },
   {
    "item": "Compare data with the .NET app",
    "answer": "yes",
-   "source": "544 of 544 match; the owner accepted the rule on 2026-12-29, after the comparison was built"
+   "source": "549 of 549 match; the owner accepted the rule on 2026-12-29, after the comparison was built"
   },
   {
    "item": "Security and accounts",
@@ -132,6 +140,6 @@
  "blockers": [
   "No real sign-in: anyone can send the test identity headers",
   "No persistent database configured",
-  "Users cannot be added, edited or deleted"
+  "An account added by a manager cannot sign in: there are no passwords yet"
  ]
 }

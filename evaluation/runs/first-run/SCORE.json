@@ -38,25 +38,25 @@
  },
  {
   "step": "Step 2: MVC to Spring Boot and Angular",
-  "total": 60.4,
+  "total": 65.0,
   "points": {
-   "rules": 12.9,
+   "rules": 16.7,
    "sameOutput": 25.0,
-   "features": 10.9,
+   "features": 11.7,
    "evidence": 5.6,
    "process": 6.0
   },
   "counts": {
    "rules": [
-    27,
+    35,
     63
    ],
    "sameOutput": [
-    544,
-    544
+    549,
+    549
    ],
    "features": [
-    12.5,
+    13.5,
     23
    ],
    "evidence": [
@@ -71,7 +71,7 @@
   "blockers": [
    "No real sign-in: anyone can send the test identity headers",
    "No persistent database configured",
-   "Users cannot be added, edited or deleted"
+   "An account added by a manager cannot sign in: there are no passwords yet"
   ]
  }
 ]

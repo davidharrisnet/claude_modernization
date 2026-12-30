@@ -43,27 +43,27 @@ Process followed:
 - partly: Transform per module (Modernization.html Table 3)
 - partly: Verify (Modernization.html Table 3)
 
-## Step 2: MVC to Spring Boot and Angular: 60.4 / 100
+## Step 2: MVC to Spring Boot and Angular: 65.0 / 100
 
 | Category | Measured | Points |
 |---|---|---|
-| Business rules tested and passing | 27 of 63 | 12.9 / 30 |
-| Output matches the source app | 544 of 544 | 25.0 / 25 |
-| Features present | 12.5 of 23 | 10.9 / 20 |
+| Business rules tested and passing | 35 of 63 | 16.7 / 30 |
+| Output matches the source app | 549 of 549 | 25.0 / 25 |
+| Features present | 13.5 of 23 | 11.7 / 20 |
 | Trustworthy evidence | 3 of 8 | 5.6 / 15 |
 | Process followed | 3 of 5 | 6.0 / 10 |
 
 **Not releasable because:**
 - No real sign-in: anyone can send the test identity headers
 - No persistent database configured
-- Users cannot be added, edited or deleted
+- An account added by a manager cannot sign in: there are no passwords yet
 
 Features present:
 
 - yes: Home; customer, employee and manager pages; search; audit log (routes 1, 11 to 19, 21, 22) (ManagerController, TicketsController, app.routes.ts)
-- partly: Metrics: figures shown as tables, no charts (route 23) (manager-view.ts)
+- yes: Metrics (route 23) (metrics-view.ts: the four charts and every figure)
 - no: Login, sign-up, forgot and reset password, log off (routes 2 to 10) (temporary test identity only)
-- no: Manage employees and customers (route 20) (Spring docs/DECISIONS.md)
+- partly: Manage employees and customers (route 20) (add, rename and delete work; passwords do not)
 
 Trustworthy evidence:
 
@@ -79,7 +79,7 @@ Trustworthy evidence:
 Process followed:
 
 - yes: Contract and decisions (Spring docs/DECISIONS.md)
-- partly: Translate the API (AccountService deferred)
-- partly: Translate the UI (no account screens or charts; rules not all traced)
-- yes: Compare data with the .NET app (544 of 544 match; the owner accepted the rule on 2026-12-29, after the comparison was built)
+- partly: Translate the API (passwords and sign-in deferred)
+- partly: Translate the UI (no sign-in or password screens; rules 056 and 057 have no test)
+- yes: Compare data with the .NET app (549 of 549 match; the owner accepted the rule on 2026-12-29, after the comparison was built)
 - no: Security and accounts (not started)
