@@ -7,10 +7,15 @@
    2,
    5,
    9,
+   10,
+   12,
+   13,
    14,
    15,
    16,
    18,
+   19,
+   23,
    24,
    25,
    26,
@@ -50,7 +55,7 @@
   "source": "Spring docs/RULE-TRACE.md"
  },
  "sameOutput": {
-  "file": "master-antique-repair-spring/equivalence/runs/08-sign-in/summary.json"
+  "file": "master-antique-repair-spring/equivalence/runs/11-final/summary.json"
  },
  "features": [
   {
@@ -72,8 +77,8 @@
   },
   {
    "item": "Self-service forgot and reset password (4 routes)",
-   "answer": "no",
-   "source": "managers issue temporary passwords instead",
+   "answer": "yes",
+   "source": "identity/keycloak.py, end-to-end run; by mail to a local catcher, for users who gave an address",
    "count": 4
   },
   {
@@ -110,8 +115,8 @@
   },
   {
    "item": "Every accepted difference approved by a person",
-   "answer": "yes",
-   "source": "Spring docs/DECISIONS.md: D1 to D3, delegated by the owner; the comparison needed no approvals"
+   "answer": "partly",
+   "source": "DECISIONS.md: D1 to D3 delegated by the owner; the picture and login wording differences are not approved"
   },
   {
    "item": "Verified in a fresh session",
@@ -137,23 +142,23 @@
   },
   {
    "item": "Translate the UI",
-   "answer": "partly",
-   "source": "no self-service password reset"
+   "answer": "yes",
+   "source": "all screens; pictures compared in equivalence/runs/12-final-pictures"
   },
   {
    "item": "Compare data with the .NET app",
    "answer": "yes",
-   "source": "544 of 544 match, with the API on SQL Server; the owner accepted the rule on 2026-12-29, after the comparison was built"
+   "source": "557 of 557 match, with the API on SQL Server; the owner accepted the rule on 2026-12-29, after the comparison was built"
   },
   {
    "item": "Security and accounts",
    "answer": "partly",
-   "source": "sign-in, sessions, roles and accounts done; staff certificates and an independent review are not"
+   "source": "sign-in, roles, accounts, staff certificates and HTTPS done; no independent review"
   }
  ],
  "blockers": [
-  "No independent security review of the new sign-in",
-  "Runs only on the development machine: Keycloak in development mode over HTTP, no production servers, backups or copy of the legacy data",
-  "Client certificates for staff, required by the security design, are not built"
+  "No independent security review of the sign-in and staff certificates",
+  "Runs only on the development machine: no production hosting, public certificate or real mail",
+  "A person has not approved the remaining picture differences"
  ]
 }

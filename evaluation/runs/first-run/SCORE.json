@@ -38,40 +38,40 @@
  },
  {
   "step": "Step 2: MVC to Spring Boot and Angular",
-  "total": 75.6,
+  "total": 81.5,
   "points": {
-   "rules": 20.5,
+   "rules": 22.9,
    "sameOutput": 25.0,
-   "features": 16.5,
-   "evidence": 5.6,
-   "process": 8.0
+   "features": 20.0,
+   "evidence": 4.7,
+   "process": 9.0
   },
   "counts": {
    "rules": [
-    43,
+    48,
     63
    ],
    "sameOutput": [
-    544,
-    544
+    557,
+    557
    ],
    "features": [
-    19.0,
+    23.0,
     23
    ],
    "evidence": [
-    3.0,
+    2.5,
     8
    ],
    "process": [
-    4.0,
+    4.5,
     5
    ]
   },
   "blockers": [
-   "No independent security review of the new sign-in",
-   "Runs only on the development machine: Keycloak in development mode over HTTP, no production servers, backups or copy of the legacy data",
-   "Client certificates for staff, required by the security design, are not built"
+   "No independent security review of the sign-in and staff certificates",
+   "Runs only on the development machine: no production hosting, public certificate or real mail",
+   "A person has not approved the remaining picture differences"
   ]
  }
 ]

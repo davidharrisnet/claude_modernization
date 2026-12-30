@@ -273,9 +273,9 @@ Then plant one fault in a scratch copy and show that the comparison fails.
 
 ### 5.5 Security, sign-in and passwords
 
-The design is in this repo's `CLAUDE.md`, "Security stage". What was built, and what was left out, is in the Spring repo's `docs/DECISIONS.md`, "Sign-in built". Everything runs on this machine; no cloud account is needed. Needs Docker.
+The design is in this repo's `CLAUDE.md`, "Security stage". What was built, and what was left out, is in the Spring repo's `docs/DECISIONS.md`, "Sign-in built" and "HTTPS, staff certificates, password reset". Everything runs on this machine; no cloud account is needed. Needs Docker.
 
-1. Add a sign-in provider that speaks standard OIDC. The first run used Keycloak in Docker (`identity/keycloak.py up`).
+1. Add a sign-in provider that speaks standard OIDC. The first run used Keycloak in Docker (`identity/keycloak.py`; `start.py` starts everything).
 2. Let the API do the sign-in and hold the session. The browser gets only an HttpOnly cookie, never a token.
 3. Take roles only from the Users table. Bind each user to the provider's permanent id, never to a name.
 4. Move the temporary test sign-in into the test sources. Check that the jar doesn't contain it, and that the app refuses to start without sign-in settings.
@@ -284,7 +284,13 @@ The design is in this repo's `CLAUDE.md`, "Security stage". What was built, and 
 7. Run the end-to-end tests with real sign-ins (`npm run e2e`): first password change, two-step code, sign-up, log off, and a deleted user losing access.
 8. Re-run every API test on SQL Server and repeat the data comparison (5.4).
 9. Start the packaged app on SQL Server and sign in as its first manager.
-10. Have someone who did not build it review the security. **Not done in the first run.**
+10. Put one HTTPS entry point in front of everything, and make the app refuse requests that bypass it. Use names such as `repair.localhost`, never `localhost` itself: HSTS there breaks other local sites, including the legacy app.
+11. Run the provider in production mode, with its data in the permanent database.
+12. Staff certificates: test a missing one, someone else's, a revoked one, and a forged certificate header. Switch off TLS session reuse, or a revoked certificate can keep working for a while.
+13. Password reset by mail: check that the link alone does not get anyone in, and works only once. Keycloak's standard flow also resets the two-step code; switch that step off.
+14. Start the packaged app with the one start command on a restored copy of the real data, never first on the data itself.
+15. Check the libraries for known vulnerabilities.
+16. Have someone who did not build it review the security. **Not done in the first run.**
 
 Allow for this: unit tests with a faked provider passed while real sign-ins still failed. Only the run against Keycloak found the missing admin permission and the refused rename.
 
@@ -450,5 +456,10 @@ Start with step 1 only: it has a finished suite to judge against. The first run 
 | 2026-12-30 | Made the audit log append-only, copied the legacy data into a new database, and added backups with a test restore | 1,196 rows identical; restore identical; the app's login is refused when it tries to change audit rows |
 | 2026-12-30 | Compared pictures of the screens with the .NET app for the first time. They were unstyled and arranged differently, so they were rebuilt to match. | Text the same on 40 of 42 pictures; the other two are the account panels, where passwords changed on purpose |
 | 2026-12-30 | The end-to-end run caught a dialog whose button did nothing; the unit tests had missed it. Fixed, with a test that presses the real button. | 23 Angular, 6 end-to-end, 193 API tests pass on SQL Server (in four groups); comparison 551 of 551 |
+| 2026-12-30 | Added the HTTPS entry point, production-mode Keycloak, staff certificates and password reset by mail. Decided by Claude, not reviewed by the owner or a security reviewer. | 200 API tests pass on SQL Server (in four groups), 24 Angular, 9 end-to-end; comparison 557 of 557 |
+| 2026-12-30 | Problems on the way: the test browser's certificate proxy could not find the local names; the first version of the "someone else's certificate" test never tried to log in, so it proved nothing. Both fixed. | All the design's certificate tests pass |
+| 2026-12-30 | Claude's own security review: a manager's password reset left sessions open, and a link could put any text on the home page. Fixed. Remaining gaps are listed in DECISIONS.md. | No known vulnerabilities in the libraries; not an independent review |
+| 2026-12-30 | Rehearsed the first real start on a restored copy of the legacy data | The copied manager signed in; `repair_live` unchanged |
+| 2026-12-30 | Re-scored step 2. Five more login rules count as tested; two of them in changed wording. "Differences approved by a person" was lowered to partly. | Step 2: 81.5 |
 
 Sources: `docs/Modernization.html`, `SHORTFALLS.md` and `PLUGIN_SHORTCOMINGS.md` in the upgrade repo; `docs/` in the Spring repo; the Angular README; saved session transcripts.

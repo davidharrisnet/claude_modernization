@@ -43,27 +43,27 @@ Process followed:
 - partly: Transform per module (Modernization.html Table 3)
 - partly: Verify (Modernization.html Table 3)
 
-## Step 2: MVC to Spring Boot and Angular: 75.6 / 100
+## Step 2: MVC to Spring Boot and Angular: 81.5 / 100
 
 | Category | Measured | Points |
 |---|---|---|
-| Business rules tested and passing | 43 of 63 | 20.5 / 30 |
-| Output matches the source app | 544 of 544 | 25.0 / 25 |
-| Features present | 19 of 23 | 16.5 / 20 |
-| Trustworthy evidence | 3 of 8 | 5.6 / 15 |
-| Process followed | 4 of 5 | 8.0 / 10 |
+| Business rules tested and passing | 48 of 63 | 22.9 / 30 |
+| Output matches the source app | 557 of 557 | 25.0 / 25 |
+| Features present | 23 of 23 | 20.0 / 20 |
+| Trustworthy evidence | 2.5 of 8 | 4.7 / 15 |
+| Process followed | 4.5 of 5 | 9.0 / 10 |
 
 **Not releasable because:**
-- No independent security review of the new sign-in
-- Runs only on the development machine: Keycloak in development mode over HTTP, no production servers, backups or copy of the legacy data
-- Client certificates for staff, required by the security design, are not built
+- No independent security review of the sign-in and staff certificates
+- Runs only on the development machine: no production hosting, public certificate or real mail
+- A person has not approved the remaining picture differences
 
 Features present:
 
 - yes: Home; customer, employee and manager pages; search; audit log (routes 1, 11 to 19, 21, 22) (ManagerController, TicketsController, app.routes.ts)
 - yes: Metrics (route 23) (metrics-view.ts: the four charts and every figure)
 - yes: Login, sign-up, log off (5 routes) (SecurityConfig, identity/, end-to-end run)
-- no: Self-service forgot and reset password (4 routes) (managers issue temporary passwords instead)
+- yes: Self-service forgot and reset password (4 routes) (identity/keycloak.py, end-to-end run; by mail to a local catcher, for users who gave an address)
 - yes: Manage employees and customers (route 20) (AccountsController, accounts-view.ts, end-to-end run)
 
 Trustworthy evidence:
@@ -73,7 +73,7 @@ Trustworthy evidence:
 - no: Rules reviewed by a person (inherited from step 1, never reviewed)
 - yes: A planted fault was caught (equivalence/runs/04-planted-fault: 19 cases failed)
 - yes: Inputs not used while building (EXTRACTION-RULE.md: ids and searches added for the comparison)
-- yes: Every accepted difference approved by a person (Spring docs/DECISIONS.md: D1 to D3, delegated by the owner; the comparison needed no approvals)
+- partly: Every accepted difference approved by a person (DECISIONS.md: D1 to D3 delegated by the owner; the picture and login wording differences are not approved)
 - no: Verified in a fresh session (same session built, fixed and compared)
 - no: Mutation testing (not run)
 
@@ -81,6 +81,6 @@ Process followed:
 
 - yes: Contract and decisions (Spring docs/DECISIONS.md)
 - yes: Translate the API (AccountService done with the sign-in provider)
-- partly: Translate the UI (no self-service password reset)
-- yes: Compare data with the .NET app (544 of 544 match, with the API on SQL Server; the owner accepted the rule on 2026-12-29, after the comparison was built)
-- partly: Security and accounts (sign-in, sessions, roles and accounts done; staff certificates and an independent review are not)
+- yes: Translate the UI (all screens; pictures compared in equivalence/runs/12-final-pictures)
+- yes: Compare data with the .NET app (557 of 557 match, with the API on SQL Server; the owner accepted the rule on 2026-12-29, after the comparison was built)
+- partly: Security and accounts (sign-in, roles, accounts, staff certificates and HTTPS done; no independent review)
