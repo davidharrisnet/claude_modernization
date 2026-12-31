@@ -1,6 +1,6 @@
 """Convert an existing .NET application with Claude Code's code-modernization plugin, unattended, and measure how it went.
 
-  py -3 convert/convert.py run <settings.json> <run-id> [--until STEP]   start, or resume where it stopped
+  py -3 convert/convert.py run <settings.json> <run-id> [--until STEP | --last-stage KEY]   start, or resume where it stopped
   py -3 convert/convert.py status <settings.json> <run-id>
   py -3 convert/convert.py report <settings.json> <run-id>               write REPORT.md again from the saved results
 
@@ -206,21 +206,23 @@ class Run:
         done.setdefault(st["key"], {})[label] = {"database": name, **r}; file.write_text(json.dumps(done, indent=1), encoding="utf-8")
         print(f"{now()} {st['key']} measured {label}", flush=True)
 
-    def go(self, until=None):
+    def go(self, until=None, last=None):
         self.setup(); self.fence(); self.project.start(self)
         try:
             for st in self.s["stages"]:
                 if not self.stage(st, until): return
+                if st["key"] == last: break
             self.state["finished"] = now(); self.save()
         finally: self.project.stop(self)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", choices=["run", "status", "report"]); p.add_argument("settings"); p.add_argument("run_id"); p.add_argument("--until"); o = p.parse_args()
+    p.add_argument("what", choices=["run", "status", "report"]); p.add_argument("settings"); p.add_argument("run_id"); p.add_argument("--until"); p.add_argument("--last-stage", help="stop after this stage, for example net"); o = p.parse_args()
     run = Run(o.settings, o.run_id)
+    if o.last_stage and o.last_stage not in [s["key"] for s in run.s["stages"]]: p.error(f"no stage {o.last_stage} in the settings")
     if o.what == "run":
-        try: run.go(o.until)
+        try: run.go(o.until, o.last_stage)
         finally: report.write(run)
     if o.what == "report": report.write(run)
     for k, v in report.added(run.state["steps"]).items(): print(f"{k:34} {'ok' if v.get('ok') else 'NOT DONE' if v.get('finished') else 'running':9} stops {v.get('stops', 0)}  {sum(x['seconds'] for x in v['turns']) / 60:6.1f} min  ${sum(x['usd'] for x in v['turns']):.2f}")

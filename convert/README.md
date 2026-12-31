@@ -4,6 +4,7 @@ Converts an existing .NET application with Claude Code's `code-modernization` pl
 
 ```
 py -3 convert/convert.py run convert/projects/antique-repair.json run-1     start, or resume after an interruption
+py -3 convert/convert.py run convert/projects/antique-repair.json run-2 --last-stage net     only the first stage
 py -3 convert/convert.py status convert/projects/antique-repair.json run-1
 ```
 
