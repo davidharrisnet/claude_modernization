@@ -98,6 +98,7 @@ class Run:
         while True:
             n = len(list((self.dir / "sessions").glob("*.jsonl"))) + 1; log = self.dir / "sessions" / f"{n:03d}-{re.sub('[^a-z0-9-]+', '-', step.lower())}.jsonl"
             t = time.time(); print(f"{now()} {step}: {prompt[:110]!r}", flush=True); code = None
+            rec["open"] = {"session": session, "log": log.name, "prompt": prompt[:300], "began": t}; self.save()
             with log.open("w", encoding="utf-8") as out, log.with_suffix(".err").open("w+", encoding="utf-8") as err:
                 p = subprocess.Popen([*args, *(["--session-id", session] if first else ["--resume", session])], stdin=subprocess.PIPE, stdout=out, stderr=err, text=True, encoding="utf-8", cwd=self.dir, env=self.env())
                 try: p.communicate(prompt, timeout=self.s["maxMinutesPerTurn"] * 60); code = p.returncode
@@ -110,6 +111,7 @@ class Run:
             models = d.get("modelUsage") or {}
             limits = [e["rate_limit_info"].get("unifiedWindows", {}) for e in events if e.get("type") == "rate_limit_event"]
             if limits: rec["planUsed"] = {k: v.get("utilization") for k, v in limits[-1].items()}
+            rec.pop("open", None)
             rec["turns"].append({"prompt": prompt[:300], "seconds": round(time.time() - t), "usd": round(d.get("total_cost_usd") or 0, 4), "error": bool(d.get("is_error")), "limit": bool(d.get("is_error") and LIMIT.search(text + err)),
                 "tokens": sum(m.get(k, 0) for m in models.values() for k in ("inputTokens", "outputTokens", "cacheReadInputTokens", "cacheCreationInputTokens")),
                 "outputTokens": sum(m.get("outputTokens", 0) for m in models.values()), "agents": sub.get("spawned", 0), "denied": len(d.get("permission_denials") or []), "session": session if began else resume, "exit": code, "log": log.name, "said": text[-1500:]})
@@ -122,11 +124,20 @@ class Run:
                 continue
             self.save(); return d
 
+    def interrupted(self, rec):
+        """The script itself was stopped during a turn: keep that turn on record, and its session to resume. Its cost was never reported."""
+        o = rec.pop("open", None)
+        if not o: return
+        log = self.dir / "sessions" / o["log"]; began = log.exists() and '"type":"assistant"' in log.read_text(encoding="utf-8", errors="replace")
+        rec["turns"].append({"prompt": o["prompt"], "seconds": max(0, round(log.stat().st_mtime - o["began"])) if log.exists() else 0, "usd": 0, "error": True, "limit": False, "tokens": 0, "outputTokens": 0, "agents": 0, "denied": 0,
+            "session": o["session"] if began or rec["turns"] and rec["turns"][-1]["session"] == o["session"] else None, "exit": None, "log": o["log"], "said": "The script was stopped during this turn."})
+        rec["interruptions"] = rec.get("interruptions", 0) + 1; self.save()
+
     def step(self, name, prompt, done, answers=()):
         """Run until done() finds the step's files. Each time the plugin stops first, answer from the choices file and count it."""
         rec = self.state["steps"].setdefault(name, {"started": now(), "turns": [], "stops": 0})
         if rec.get("finished"): return rec["ok"]
-        answers = list(answers); session = rec["turns"][-1]["session"] if rec["turns"] else None
+        self.interrupted(rec); answers = list(answers); session = rec["turns"][-1]["session"] if rec["turns"] else None
         d = self.claude(name, "Continue where you stopped." if session else prompt, session); tries = 0
         while not done() and tries < self.s["maxAnswersPerStep"]:
             tries += 1

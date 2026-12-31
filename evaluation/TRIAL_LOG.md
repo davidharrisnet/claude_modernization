@@ -13,6 +13,7 @@ Trial runs are never scored. Generated code is never repaired; only the script, 
 | 7 | trial-1, map | A turn cut short by the plan's usage limit was not counted in time, tokens and cost | The script | Every turn is recorded before the wait. trial-1's first map turn is missing from its minutes; its cost is in the next turn's total (see 9) |
 | 8 | trial-1, preflight | The five preflight answers stayed open although the settings had them | Without a pop-up the plugin records open items and ends, so the script never got a question to answer | Known answers are given in the workspace's CLAUDE.md before the start, marked as not a person's |
 | 9 | trial-1, build | The model part was reported as $23.84 instead of $13.17 | Claude Code reports running totals when a session is resumed, and the script added them up | Reports count only what each turn added |
+| 10 | trial-1, web build | The computer ran short of memory at 23:09 and the script was stopped in the middle of a turn | A turn was recorded only when it ended, so its time was lost, and a step stopped in its first turn would have started over | Each turn is recorded when it starts and resumed after a stop. This turn was entered in trial-1's record by hand. The cost of a turn cut off this way is not reported by Claude Code, so totals can be slightly low |
 
 Repairs 3 to 6 were found by testing the script's own parts, before the trial reached them.
 
