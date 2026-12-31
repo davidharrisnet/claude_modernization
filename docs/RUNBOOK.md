@@ -2,7 +2,7 @@
 
 Draft 2, 2026-12-29. **Status: untested.** No one has run a conversion from this document alone. Until the rehearsal in section 9 passes, treat it as a proposed procedure, not a repeatable one.
 
-> **Superseded 2026-12-30 by the unattended script, `convert/README.md`.** This runbook describes the earlier conversion that a person steered. It is kept as the record of that work. The comparison of the plugin with plain prompts (section 11) was cancelled by the owner; the run `prompts-1` was abandoned.
+> **Superseded 2026-12-30 by the unattended script, `convert/README.md`.** This runbook describes the earlier conversion that a person steered. It is kept as the record of that work. The comparison of the plugin with plain prompts (section 11) was cancelled by the owner. The run `prompts-1` was first recorded here as abandoned, but the owner had it continue on the evening of 2026-12-30, and it finished both steps at 23:43. Its open differences are not accepted; see `LOG.md` and `STATE.md` in `../conversion-runs/prompts-1`.
 
 It turns the Master Antique Repair conversion (Web Forms 4.7.2 → ASP.NET Core MVC → Spring Boot + Angular) into ordered steps with prompts, approval gates and pass criteria. The first run was steered interactively and skipped several steps, so this runbook is **not a transcript of it**. Section 10 lists where the two differ.
 
@@ -12,7 +12,7 @@ It turns the Master Antique Repair conversion (Web Forms 4.7.2 → ASP.NET Core 
 
 **What "repeatable" means here.** Agent output varies between runs, so the same prompts will not give the same code. The aim is that a fresh run passes the same checks, with every difference recorded.
 
-To run it, type `/run-conversion setup <run-id> <variant>` in this repo (section 11). The command follows this document one gate at a time.
+There is no longer a command that follows this document; to use it, work through the sections by hand. Since 2026-12-30, `/run-conversion <settings.json> <run-id>` starts the unattended script instead, which does not stop at these gates (`convert/README.md`).
 
 How to read it:
 
@@ -357,12 +357,14 @@ py -3 <plugin>/scripts/compare.py "$RUN/cases.json" --out "$RUN/EQUIVALENCE.json
 export JAVA_HOME="C:/Users/Bilbo/tools/jdk-21.0.13.1+2"
 export PATH="/c/Users/Bilbo/tools/node-v24.24.0-win-x64:$PATH"
 
-mvn -f master-antique-repair-spring/api/pom.xml test     # recorded: 123 tests, 0 failures
+mvn -f master-antique-repair-spring/api/pom.xml test     # recorded: 200 passed
 cd master-antique-repair-angular
 npm ci
-npx ng test --watch=false                                # recorded: 11 passed
-npm run e2e                                              # recorded: 4 passed
+npx ng test --watch=false                                # recorded: 24 passed
+npm run e2e                                              # recorded: 9 passed
 ```
+
+These counts are the latest in the action log (section 12, 2026-12-30). The 200 API tests were recorded on SQL Server, run in four groups, not with the single command above.
 
 ## 7. When something goes wrong
 
@@ -396,7 +398,7 @@ Commit these at each accepted gate. At the time of writing, step 1 is committed 
 
 **Pass:** the locked suite passes, no unapproved differences remain, and no unplanned prompt was needed. One success on this small app shows the procedure can be followed again here. It does not show that it transfers to another system.
 
-Rehearse step 1 on its own first. Step 2 can't be fully rehearsed until 5.5 exists.
+Rehearse step 1 on its own first. Section 5.5 is now written, so step 2 can be rehearsed after that. Neither rehearsal has been done.
 
 ## 10. How the first run differed
 
