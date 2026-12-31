@@ -72,6 +72,6 @@ css = "body{font-family:'Times New Roman',serif;font-size:11pt;line-height:1.3}h
 out = HERE / "Fidelity-First-Modernization.html"; out.write_text(f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Fidelity First</title><style>{css}</style></head><body>{body}</body></html>", encoding="utf-8")
 if "--html" not in sys.argv:
     for kind, ext in (("odt:writer8", "odt"), ("pdf:writer_web_pdf_Export", "pdf")):
-        r = subprocess.run([r"C:\Program Files\LibreOffice\program\soffice.exe", "--headless", "--infilter=HTML (StarWriter)" if ext == "odt" else "--headless", "--convert-to", kind, "--outdir", str(HERE), str(out)], capture_output=True, text=True, timeout=100)
+        r = subprocess.run([r"C:\Program Files\LibreOffice\program\soffice.exe", "--headless", "--infilter=HTML (StarWriter)" if ext == "odt" else "--headless", "--convert-to", kind, "--outdir", str(HERE), str(out)], capture_output=True, text=True, timeout=300)
         print(ext, r.returncode, (r.stdout + r.stderr).strip()[-150:])
 print("built with runs:", list(runs) or "none")
