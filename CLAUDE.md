@@ -10,9 +10,9 @@ V1 is the first iteration of the paper's method. The work is split across five s
 |---|---|---|
 | `claude_modernization` (this repo) | davidharrisnet/claude_modernization | The paper, the plan, and the toolkit: the plugin, skills, agents, verifier and reporting that act on the other repos |
 | `../master-antique-repair` | davidharrisnet/master-antique-repair | The legacy app (ASP.NET Web Forms 4.7.2, C#, SQL Server, ASP.NET Identity). The source of truth for behavior, and the public V1 repo |
-| `../master-antique-repair-upgrade` | davidharrisnet/master-antique-repair-upgrade | Windows upgrade (step 1): the legacy app upgraded from .NET Framework 4.7.2 to modern .NET on Windows as ASP.NET Core MVC, behavior unchanged (README only so far) |
-| `../master-antique-repair-spring` | davidharrisnet/master-antique-repair-spring | Spring/Angular conversion (step 2), back end: the upgraded app converted to Java 21, Spring Boot 4 (README only so far) |
-| `../master-antique-repair-angular` | davidharrisnet/master-antique-repair-angular | Spring/Angular conversion (step 2), front end: the upgraded app's UI converted to Angular (empty so far) |
+| `../master-antique-repair-upgrade` | davidharrisnet/master-antique-repair-upgrade | Windows upgrade (step 1): the legacy app upgraded from .NET Framework 4.7.2 to modern .NET on Windows as ASP.NET Core MVC, behavior unchanged. Built with Anthropic's code-modernization plugin as an empirical study (not this repo's toolkit); `app` module PROVEN (94/94 acceptance tests), `acceptance` module NOT PROVEN (see its `analysis/antique-repair/VERIFICATION.md`). Local work is uncommitted; commits only when the owner asks |
+| `../master-antique-repair-spring` | davidharrisnet/master-antique-repair-spring | Spring/Angular conversion (step 2), back end: the upgraded app converted to Java 21, Spring Boot 4.2.1. Started 2026-12-22, local only (not on GitHub): domain, repositories, services, REST controllers, the legacy regression seed translated (its golden numbers match), 122 tests; manager account management, real security and Cognito not done. Read its `docs/DECISIONS.md` and `docs/RULE-TRACE.md` |
+| `../master-antique-repair-angular` | davidharrisnet/master-antique-repair-angular | Spring/Angular conversion (step 2), front end: the upgraded app's UI converted to Angular 22. Local only: customer, employee and manager screens with 9 unit tests and a 4-test end-to-end run against the live, seeded Spring API (`npm run e2e`, Playwright on the installed Edge), a temporary test sign-in; no account screens or charts yet |
 
 The legacy app is a repair-shop tracker. It has three roles (Customer, Employee, Manager), a `User` hierarchy mapped as table-per-hierarchy, `Ticket` (SUBMITTED → INPROGRESS → COMPLETED), add-only `Comment`, and an append-only `AuditLog`. Its own `README.md` and `CLAUDE.md` describe it in full; read them rather than relying on a summary here.
 
@@ -29,7 +29,7 @@ In the Windows upgrade, the upgraded app keeps the existing users and their ASP.
 
 All earlier modernization attempts in other sibling folders (`claude_modernization_beta`, `legacy_modernization`, `master-antique-repair-claude`) are set aside. V1 starts over from the paper; do not use them as references.
 
-Windows upgrade decisions still open (discussed, not yet made):
+Windows upgrade decisions (the upgrade repo's own `CLAUDE.md` records what was chosen: .NET 10, EF Core, extensionless URLs; the list below is the original open list):
 - **Target .NET version:** .NET 10 (LTS) was recommended.
 - **EF6 or EF Core:** EF 6.4+ runs on modern .NET, so keeping EF6 is the most literal option; EF Core changes query translation, lazy loading and table-per-hierarchy details and could be a separate, labeled step.
 - **Freezing the legacy repo:** a tag such as `v1-baseline` on `db40440` was recommended, so every recorded test cites one fixed reference.
@@ -42,7 +42,7 @@ Work is moving from Linux to Windows. The legacy app runs only on Windows: it ne
 
 ## Documents in this repo
 
-There is no toolkit code yet, so no build, lint or test commands exist. The repository holds three LibreOffice drafts in `docs/`:
+There is no toolkit code in this repo yet (no plugin manifest, skills or agents), so no build, lint or test commands exist here. The Spring and Angular repos have their own (JDK 21 and Node 24 are per-user installs under `C:\Users\Bilbo\tools`, not on PATH). The repository holds three LibreOffice drafts in `docs/`:
 
 - `Fidelity-First-Modernization.odt`: the white paper and the main source of truth for the method and the planned toolkit.
 - `Cover_Letter.odt`: a cover letter proposing the method. It claims the toolkit is built, tested and public, so it must not go out until that is true.
