@@ -1,0 +1,111 @@
+{
+  "name": "v01-returnurl-edge",
+  "layer": "security",
+  "covers": [
+    "Login.LogIn",
+    "IdentityHelper.RedirectToReturnUrl",
+    "R-ReturnUrl"
+  ],
+  "_probes": "ReturnUrl values the locked u03 does not use: app-relative (~/), backslash host, ~// host, a TAB after the first slash, a non-ASCII character, and markup in the query string.",
+  "steps": [
+    {
+      "goto": "/Account/Login?ReturnUrl=%7E%2FCustomerView"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer1"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "CustomerPass111!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "newContext": true
+    },
+    {
+      "goto": "/Account/Login?ReturnUrl=%2F%5Cexample.invalid%2F"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer1"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "CustomerPass111!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "newContext": true
+    },
+    {
+      "goto": "/Account/Login?ReturnUrl=%7E%2F%2Fexample.invalid%2F"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer1"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "CustomerPass111!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "newContext": true
+    },
+    {
+      "goto": "/Account/Login?ReturnUrl=%2F%09%2Fexample.invalid%2F"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer1"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "CustomerPass111!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "newContext": true
+    },
+    {
+      "goto": "/Account/Login?ReturnUrl=%2FCustomerView%3Fnote%3D%C3%A9"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer1"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "CustomerPass111!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "newContext": true
+    },
+    {
+      "goto": "/Account/Login?ReturnUrl=%2FCustomerView%3Fq%3D%3Cb%3E"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer1"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "CustomerPass111!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    }
+  ]
+}

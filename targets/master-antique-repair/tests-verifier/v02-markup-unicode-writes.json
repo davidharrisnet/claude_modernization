@@ -1,0 +1,66 @@
+{
+  "name": "v02-markup-unicode-writes",
+  "layer": "ui",
+  "covers": [
+    "SubmitRepair.Submit_Click",
+    "CustomerView.PostComment_Click",
+    "R-DescriptionRules",
+    "R-CommentRules"
+  ],
+  "_probes": "Data writes with HTML markup (ASP.NET request validation) and with non-ASCII text, then what the customer sees and what lands in the database.",
+  "steps": [
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer1"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "CustomerPass111!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "goto": "/SubmitRepair"
+    },
+    {
+      "fill": "#MainContent_Description",
+      "value": "<b>Bold</b> walnut chair"
+    },
+    {
+      "click": "input[type=submit][value='Submit']"
+    },
+    {
+      "goto": "/SubmitRepair"
+    },
+    {
+      "fill": "#MainContent_Description",
+      "value": "Zoë's café chair – needs re-caning ✓ 椅子"
+    },
+    {
+      "click": "input[type=submit][value='Submit']"
+    },
+    {
+      "goto": "/CustomerView"
+    },
+    {
+      "click": "#MainContent_MyTicketsGrid tr:has(> td:text-is('1')) button:has-text('Add Comment')",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_NewCommentText",
+      "value": "<script>alert(1)</script> thanks"
+    },
+    {
+      "click": "#MainContent_PostCommentButton"
+    },
+    {
+      "goto": "/CustomerView"
+    }
+  ]
+}

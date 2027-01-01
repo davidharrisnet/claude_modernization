@@ -22,3 +22,9 @@ C:\Users\Bilbo\Documents\dev\aspnet\claude_modernization\targets\master-antique-
 C:\Users\Bilbo\Documents\dev\aspnet\claude_modernization\targets\master-antique-repair\work\runner-upgradeA\ModelRunner.runtimeconfig.json
 C:\Users\Bilbo\Documents\dev\aspnet\claude_modernization\targets\master-antique-repair\work\runner-upgradeA\ModelRunner.dll
 C:\Users\Bilbo\Documents\dev\aspnet\claude_modernization\targets\master-antique-repair\work\runner-upgradeA\ModelRunner.pdb
+C:\Users\Bilbo\Documents\dev\aspnet\claude_modernization\targets\master-antique-repair\work\runner-upgradeV\ModelRunner.exe
+C:\Users\Bilbo\Documents\dev\aspnet\claude_modernization\targets\master-antique-repair\work\runner-upgradeV\ModelRunner.dll.config
+C:\Users\Bilbo\Documents\dev\aspnet\claude_modernization\targets\master-antique-repair\work\runner-upgradeV\ModelRunner.deps.json
+C:\Users\Bilbo\Documents\dev\aspnet\claude_modernization\targets\master-antique-repair\work\runner-upgradeV\ModelRunner.runtimeconfig.json
+C:\Users\Bilbo\Documents\dev\aspnet\claude_modernization\targets\master-antique-repair\work\runner-upgradeV\ModelRunner.dll
+C:\Users\Bilbo\Documents\dev\aspnet\claude_modernization\targets\master-antique-repair\work\runner-upgradeV\ModelRunner.pdb

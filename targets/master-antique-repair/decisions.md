@@ -36,3 +36,46 @@ user are in the repo's `CLAUDE.md`.
 - Seed timestamps are relative to the seed run; `/Metrics` uses a rolling 7-day window.
 - `IpThrottle` is in-memory, per IP, 20 attempts / 15 min per scope.
 - Password hashes are salted (Identity 2 PBKDF2); every page carries ViewState.
+
+## Upgrade (2026-12-06)
+
+Secondary decisions taken while translating, each with its reason. The structure map
+(`structure-map.json`) lists every added class and member with the same reasons.
+
+- **Identity 2.2.2 kept, not ASP.NET Core Identity.** CLAUDE.md anticipated ASP.NET Core
+  Identity in V2-compatibility mode. Keeping Identity 2's own `UserManager` (it runs on .NET 10
+  through the compatibility shim) is the more literal option: hashing, validators, lockout and
+  reset tokens are the same code, so existing hashes verify, new hashes are written in the same
+  V2 format (tests check the format byte), and no behavior has to be re-implemented. Only the
+  OWIN plumbing around it changed: ASP.NET Core cookie authentication (same cookie name, HttpOnly,
+  SameAsRequest, no SameSite), `HttpContext.SignInAsync` with the identity built by
+  `UserManager.CreateIdentity`, and an adapter so `DataProtectorTokenProvider` uses ASP.NET Core
+  Data Protection.
+- **Microsoft.AspNet.Identity.Owin 2.2.2 + Microsoft.Owin.Security 4.0.0 referenced** only for
+  `DataProtectorTokenProvider` and its `IDataProtector` interface. They pull
+  Microsoft.Owin.Security.Cookies 3.0.1 transitively (unused at run time). NuGet reports known
+  vulnerabilities in these and in Newtonsoft.Json 11.0.1, all the legacy versions; security is
+  unchanged in this step by decision, so they are listed for the security stage, not upgraded.
+- **Postbacks keep Web Forms semantics.** Every page posts to its own URL; GET is the first load,
+  POST the postback; `__doPostBack`, `__EVENTTARGET` and the legacy `WebForms.js`/
+  `WebUIValidation.js` are reused. Input `name`s are plain (`UserName`), element ids are the
+  legacy ones (`MainContent_UserName`).
+- **UpdatePanels reproduced, not replaced by full postbacks.** The first upgraded run showed the
+  user-visible consequences of partial rendering (stale content outside the panels, the bare page
+  title after a partial postback); `Scripts/UpdatePanel.js` reproduces them.
+- **ViewState reduced to display state.** Only values that are neither posted fields nor
+  re-readable data travel in `__PAGESTATE` (message literals on ManagerView, grid page on
+  AuditLogView, which result each Search panel showed). It is not MAC-protected like ViewState;
+  it holds no trusted data, and the anti-XSRF check is unchanged.
+- **Anti-XSRF kept as the same scheme** (HttpOnly `__AntiXsrfToken` cookie, token + user name on
+  every postback), not ASP.NET Core antiforgery, because security is unchanged in this step.
+- **NLS culture data** (`System.Globalization.UseNls`), so dates and numbers render exactly as on
+  .NET Framework.
+- **`ArgumentException` messages** shown on pages are rebuilt in the .NET Framework format
+  (`FrameworkCompat.Message`); the data library itself is unchanged.
+- **Site.Mobile.master and ViewSwitcher not translated**: unreachable (no `*.Mobile.aspx` pages).
+- **Sessions not configured**: Web.config declared InProc session state, but no page uses Session.
+- **Console apps and scripts upgraded too** (Seed, Scratch, `Scripts/*.ps1`): built and run with
+  `dotnet`, `DbProviderFactories` registered at start; Scratch's `App_Data` path gains one level
+  (`bin\Debug\net10.0`).
+- **Upgrade repo layout mirrors the legacy repo** (`MasterAntiqueRepair/<project>/`, `Scripts/`).

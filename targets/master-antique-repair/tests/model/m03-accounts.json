@@ -1,0 +1,214 @@
+{
+  "name": "m03-accounts",
+  "layer": "model",
+  "covers": [
+    "AccountService.AddEmployee",
+    "AccountService.EditEmployee",
+    "AccountService.DeleteEmployee",
+    "AccountService.AddCustomer",
+    "AccountService.EditCustomer",
+    "AccountService.DeleteCustomer",
+    "AccountService.GetActiveEmployees",
+    "AccountService.GetActiveCustomers",
+    "R-PasswordPolicy",
+    "R-ActiveUsername",
+    "R-SoftDelete",
+    "IdentityConfig",
+    "R-AuditLog"
+  ],
+  "calls": [
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "AddEmployee",
+      "args": [
+        1,
+        "employee4",
+        "Workshop#2026",
+        "Workshop#2026"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "AddEmployee",
+      "args": [
+        1,
+        "employee1",
+        "Workshop#2026",
+        "Workshop#2026"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "AddEmployee",
+      "args": [
+        1,
+        "employee5",
+        "short1!",
+        "short1!"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "AddEmployee",
+      "args": [
+        1,
+        "employee5",
+        "nodigits!!",
+        "nodigits!!"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "AddEmployee",
+      "args": [
+        1,
+        "employee5",
+        "Workshop#2026",
+        "Different#2026"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "AddEmployee",
+      "args": [
+        1,
+        "  ",
+        "Workshop#2026",
+        "Workshop#2026"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "EditEmployee",
+      "args": [
+        1,
+        3,
+        "employee2b",
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "EditEmployee",
+      "args": [
+        1,
+        3,
+        "employee1",
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "EditEmployee",
+      "args": [
+        1,
+        3,
+        "employee2b",
+        "NewPass#2026",
+        "NewPass#2026"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "EditEmployee",
+      "args": [
+        1,
+        999,
+        "ghost",
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "DeleteEmployee",
+      "args": [
+        1,
+        4
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "DeleteEmployee",
+      "args": [
+        1,
+        999
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "AddEmployee",
+      "args": [
+        1,
+        "employee3",
+        "Workshop#2026",
+        "Workshop#2026"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "GetActiveEmployees",
+      "args": []
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "AddCustomer",
+      "args": [
+        1,
+        "customer9",
+        "Antique#2026",
+        "Antique#2026"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "AddCustomer",
+      "args": [
+        null,
+        "customer10",
+        "Antique#2026",
+        "Antique#2026"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "EditCustomer",
+      "args": [
+        1,
+        6,
+        "customer2x",
+        "Antique#2027",
+        "Antique#2027"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "DeleteCustomer",
+      "args": [
+        1,
+        12
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "GetActiveCustomers",
+      "args": []
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "GetEmployeeById",
+      "args": [
+        4
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.AccountService",
+      "method": "GetCustomerById",
+      "args": [
+        2
+      ]
+    }
+  ]
+}

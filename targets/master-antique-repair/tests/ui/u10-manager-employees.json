@@ -1,0 +1,166 @@
+{
+  "name": "u10-manager-employees",
+  "layer": "ui",
+  "covers": [
+    "ManagerView.AddEmployee_Click",
+    "ManagerView.EditEmployeeDropDown_SelectedIndexChanged",
+    "ManagerView.SaveEmployee_Click",
+    "ManagerView.DeleteEmployee_Click",
+    "ManagerView.ViewEmployeeDropDown_SelectedIndexChanged",
+    "R-PasswordPolicy",
+    "R-ActiveUsername",
+    "R-SoftDelete"
+  ],
+  "steps": [
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "manager"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "ManagerPass123!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": true
+    },
+    {
+      "click": "button[data-target='#employeeManagementBody']"
+    },
+    {
+      "fill": "#MainContent_NewEmployeeUserName",
+      "value": "employee4"
+    },
+    {
+      "fill": "#MainContent_NewEmployeePassword",
+      "value": "Workshop#2026"
+    },
+    {
+      "fill": "#MainContent_NewEmployeeConfirmPassword",
+      "value": "Workshop#2026"
+    },
+    {
+      "click": "input[type=submit][value='Add Employee']"
+    },
+    {
+      "fill": "#MainContent_NewEmployeeUserName",
+      "value": "employee1"
+    },
+    {
+      "fill": "#MainContent_NewEmployeePassword",
+      "value": "Workshop#2026"
+    },
+    {
+      "fill": "#MainContent_NewEmployeeConfirmPassword",
+      "value": "Workshop#2026"
+    },
+    {
+      "click": "input[type=submit][value='Add Employee']"
+    },
+    {
+      "fill": "#MainContent_NewEmployeeUserName",
+      "value": "employee5"
+    },
+    {
+      "fill": "#MainContent_NewEmployeePassword",
+      "value": "Workshop#2026"
+    },
+    {
+      "fill": "#MainContent_NewEmployeeConfirmPassword",
+      "value": "Workshop#2027"
+    },
+    {
+      "click": "input[type=submit][value='Add Employee']"
+    },
+    {
+      "click": "input[type=submit][value='Save Changes'] >> nth=0"
+    },
+    {
+      "select": "#MainContent_EditEmployeeDropDown",
+      "value": "3"
+    },
+    {
+      "fill": "#MainContent_EditEmployeeUserName",
+      "value": "employee2b"
+    },
+    {
+      "click": "input[type=submit][value='Save Changes'] >> nth=0"
+    },
+    {
+      "fill": "#MainContent_EditEmployeeNewPassword",
+      "value": "short"
+    },
+    {
+      "fill": "#MainContent_EditEmployeeConfirmPassword",
+      "value": "short"
+    },
+    {
+      "click": "input[type=submit][value='Save Changes'] >> nth=0"
+    },
+    {
+      "select": "#MainContent_EditEmployeeDropDown",
+      "value": "4"
+    },
+    {
+      "click": "input[type=submit][value='Delete Employee']"
+    },
+    {
+      "select": "#MainContent_EditEmployeeDropDown",
+      "value": ""
+    },
+    {
+      "select": "#MainContent_ViewEmployeeDropDown",
+      "value": "2"
+    },
+    {
+      "select": "#MainContent_ViewEmployeeDropDown",
+      "value": "5"
+    },
+    {
+      "select": "#MainContent_ViewEmployeeDropDown",
+      "value": ""
+    },
+    {
+      "goto": "/ManagerView"
+    },
+    {
+      "click": "a:text-is('Log off')"
+    },
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "employee3"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "EmployeePass333!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": true
+    },
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "employee2b"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "EmployeePass222!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": true
+    }
+  ]
+}

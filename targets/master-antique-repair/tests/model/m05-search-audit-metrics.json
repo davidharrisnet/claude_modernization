@@ -1,0 +1,24 @@
+{
+  "name": "m05-search-audit-metrics",
+  "layer": "model",
+  "covers": ["SearchService.GetTicketDropdownList", "SearchService.GetTicketDetail", "SearchService.GetCustomerDropdownList", "SearchService.GetCustomerById", "SearchService.GetTicketsForCustomer", "SearchService.GetEmployeeDropdownList", "SearchService.GetEmployeeById", "SearchService.GetTicketsForEmployee", "SearchService.SearchComments", "AuditLogService.GetLogs", "AuditLogService.GetTicketIdForComment", "MetricsService.GetSummary", "R-MetricsWindow"],
+  "calls": [
+    { "type": "MasterAntiqueRepair.SearchService", "method": "GetTicketDropdownList", "args": [] },
+    { "type": "MasterAntiqueRepair.SearchService", "method": "GetTicketDetail", "args": [4] },
+    { "type": "MasterAntiqueRepair.SearchService", "method": "GetTicketDetail", "args": [999] },
+    { "type": "MasterAntiqueRepair.SearchService", "method": "GetCustomerDropdownList", "args": [] },
+    { "type": "MasterAntiqueRepair.SearchService", "method": "GetCustomerById", "args": [6] },
+    { "type": "MasterAntiqueRepair.SearchService", "method": "GetCustomerById", "args": [2] },
+    { "type": "MasterAntiqueRepair.SearchService", "method": "GetTicketsForCustomer", "args": [6] },
+    { "type": "MasterAntiqueRepair.SearchService", "method": "GetEmployeeDropdownList", "args": [] },
+    { "type": "MasterAntiqueRepair.SearchService", "method": "GetEmployeeById", "args": [3] },
+    { "type": "MasterAntiqueRepair.SearchService", "method": "GetTicketsForEmployee", "args": [3] },
+    { "type": "MasterAntiqueRepair.SearchService", "method": "SearchComments", "args": ["oak"] },
+    { "type": "MasterAntiqueRepair.SearchService", "method": "SearchComments", "args": ["zzz-no-match"] },
+    { "type": "MasterAntiqueRepair.AuditLogService", "method": "GetLogs", "args": [null] },
+    { "type": "MasterAntiqueRepair.AuditLogService", "method": "GetLogs", "args": [4] },
+    { "type": "MasterAntiqueRepair.AuditLogService", "method": "GetTicketIdForComment", "args": [13] },
+    { "type": "MasterAntiqueRepair.AuditLogService", "method": "GetTicketIdForComment", "args": [999] },
+    { "type": "MasterAntiqueRepair.MetricsService", "method": "GetSummary", "args": [] }
+  ]
+}

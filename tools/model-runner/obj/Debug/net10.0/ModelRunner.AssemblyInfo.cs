@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ModelRunner")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ef229edd93e4cc40f747bd393d6e3076ddfa3ba3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f0878849a37e88383a98a9fcfb89ab4653606894")]
 [assembly: System.Reflection.AssemblyProductAttribute("ModelRunner")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ModelRunner")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

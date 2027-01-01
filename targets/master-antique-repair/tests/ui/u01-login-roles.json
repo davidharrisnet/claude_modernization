@@ -1,0 +1,80 @@
+{
+  "name": "u01-login-roles",
+  "layer": "ui",
+  "covers": [
+    "Login.LogIn",
+    "R-LoginLanding",
+    "Site.Logout",
+    "Default.Load",
+    "AuthService.Login",
+    "R-AuditLog"
+  ],
+  "steps": [
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "manager"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "ManagerPass123!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": true
+    },
+    {
+      "goto": "/"
+    },
+    {
+      "click": "a:text-is('Log off')"
+    },
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "employee1"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "EmployeePass111!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": true
+    },
+    {
+      "goto": "/"
+    },
+    {
+      "click": "a:text-is('Log off')"
+    },
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer1"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "CustomerPass111!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": true
+    },
+    {
+      "goto": "/"
+    },
+    {
+      "click": "a:text-is('Log off')"
+    }
+  ]
+}

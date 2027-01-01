@@ -1,0 +1,63 @@
+{
+  "name": "v05-url-surface",
+  "layer": "security",
+  "role": "customer1",
+  "covers": [
+    "R-FriendlyUrls",
+    "R-404Home",
+    "R-RoleGuard",
+    "request filtering"
+  ],
+  "_probes": "URLs the locked matrix does not try: FriendlyUrls path segments, case and trailing slash, server-only files, and markup in the path and query string.",
+  "steps": [
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer1"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "CustomerPass111!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "goto": "/CustomerView/extra"
+    },
+    {
+      "goto": "/customerview"
+    },
+    {
+      "goto": "/CustomerView/"
+    },
+    {
+      "goto": "/SubmitRepair/x/y"
+    },
+    {
+      "goto": "/ManagerView/extra"
+    },
+    {
+      "goto": "/Site.master"
+    },
+    {
+      "goto": "/Global.asax"
+    },
+    {
+      "goto": "/Web.config"
+    },
+    {
+      "goto": "/App_Code/AuthService.cs"
+    },
+    {
+      "goto": "/Default%3Cx%3E"
+    },
+    {
+      "goto": "/CustomerView?x=%3Cb%3E"
+    }
+  ]
+}

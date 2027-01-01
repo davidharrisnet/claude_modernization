@@ -1,0 +1,108 @@
+{
+  "name": "m04-assign-complete",
+  "layer": "model",
+  "covers": [
+    "TicketService.AssignToMe",
+    "TicketService.CompleteTicket",
+    "TicketService.GetUnassigned",
+    "TicketService.GetUnassignedWithCustomer",
+    "TicketService.GetAssignedTo",
+    "Employee.TakeTicket",
+    "Employee.CompleteTicket",
+    "R-AssignOnlyUnassigned",
+    "R-CompleteOnlyOwn",
+    "R-AuditLog"
+  ],
+  "calls": [
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "AssignToMe",
+      "args": [
+        3,
+        2
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "AssignToMe",
+      "args": [
+        3,
+        3
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "AssignToMe",
+      "args": [
+        6,
+        5
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "AssignToMe",
+      "args": [
+        999,
+        2
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "CompleteTicket",
+      "args": [
+        2,
+        2,
+        "  Reglued and clamped.  "
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "CompleteTicket",
+      "args": [
+        3,
+        2,
+        ""
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "CompleteTicket",
+      "args": [
+        5,
+        2,
+        "not mine"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "GetUnassigned",
+      "args": []
+    },
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "GetUnassignedWithCustomer",
+      "args": []
+    },
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "GetAssignedTo",
+      "args": [
+        2
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "GetAssignedTo",
+      "args": [
+        null
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "GetMyTickets",
+      "args": [
+        null
+      ]
+    }
+  ]
+}

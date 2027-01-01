@@ -1,0 +1,97 @@
+{
+  "name": "u02-login-errors",
+  "layer": "ui",
+  "covers": [
+    "Login.LogIn",
+    "R-Lockout",
+    "Login validators"
+  ],
+  "steps": [
+    {
+      "goto": "/Account/Login"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer2"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "wrong-password"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "nobody-here"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "whatever1!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer2"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "wrong-password"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer2"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "wrong-password"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer2"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "wrong-password"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer2"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "wrong-password"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer2"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "CustomerPass222!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    }
+  ]
+}

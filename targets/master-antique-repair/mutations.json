@@ -1,0 +1,101 @@
+{
+  "_about": "Deliberate breakages of the upgraded app, applied one at a time to a throw-away copy by Invoke-Mutations.ps1. Each must make at least one characterization check mismatch (killed). 'find' is a .NET regular expression, replaced once in 'file' (relative to the upgrade repo). 'scenarios' is the wildcard of scenarios run against the mutant.",
+  "mutations": [
+    {
+      "id": "M01-role-guard-removed",
+      "what": "AuditLogView no longer requires the Manager role",
+      "file": "MasterAntiqueRepair/MasterAntiqueRepair/Controllers/AuditLogViewController.cs",
+      "find": "if \\(!RepairAuthHelper\\.RequireRole\\(Response, \"Manager\"\\)\\)",
+      "replace": "if (false)",
+      "scenarios": "s0*"
+    },
+    {
+      "id": "M02-description-limit",
+      "what": "Ticket description limit 2000 -> 3000",
+      "file": "MasterAntiqueRepair/MasterAntiqueRepairData/App_Code/Ticket.cs",
+      "find": "MaxDescriptionLength = 2000",
+      "replace": "MaxDescriptionLength = 3000",
+      "scenarios": "u07*"
+    },
+    {
+      "id": "M03-audit-write-dropped",
+      "what": "A customer comment's audit entry is never saved",
+      "file": "MasterAntiqueRepair/MasterAntiqueRepairData/App_Code/Services/CommentService.cs",
+      "find": "(AuditLogger\\.Log\\(_db, customer, AuditLog\\.ActionType\\.AddComment, AuditLog\\.EntityKind\\.Comment, comment\\.Id\\);)\\s*_db\\.SaveChanges\\(\\);",
+      "replace": "$1",
+      "scenarios": "u08*"
+    },
+    {
+      "id": "M04-wrong-redirect",
+      "what": "Submitting a repair redirects Home instead of to My Repairs",
+      "file": "MasterAntiqueRepair/MasterAntiqueRepair/Controllers/SubmitRepairController.cs",
+      "find": "return Redirect\\(\"/CustomerView\"\\);",
+      "replace": "return Redirect(\"/\");",
+      "scenarios": "u07*"
+    },
+    {
+      "id": "M05-lockout-threshold",
+      "what": "Accounts lock after 6 failed logins instead of 5",
+      "file": "MasterAntiqueRepair/MasterAntiqueRepairData/App_Code/User.cs",
+      "find": "MaxFailedLoginAttempts = 5",
+      "replace": "MaxFailedLoginAttempts = 6",
+      "scenarios": "u0[26]*"
+    },
+    {
+      "id": "M06-message-changed",
+      "what": "Login failure message reworded",
+      "file": "MasterAntiqueRepair/MasterAntiqueRepair/App_Code/AuthService.cs",
+      "find": "\"Invalid username or password\\.\"",
+      "replace": "\"Invalid user name or password.\"",
+      "scenarios": "u02*"
+    },
+    {
+      "id": "M07-paging-off-by-one",
+      "what": "Audit log pager shows the page after the one clicked",
+      "file": "MasterAntiqueRepair/MasterAntiqueRepair/Controllers/AuditLogViewController.cs",
+      "find": "model\\.State\\.PageIndex = page - 1;",
+      "replace": "model.State.PageIndex = page;",
+      "scenarios": "u12*"
+    },
+    {
+      "id": "M08-date-format",
+      "what": "Comment dates shown with seconds (\"G\" instead of \"g\")",
+      "file": "MasterAntiqueRepair/MasterAntiqueRepair/Views/Shared/_CommentList.cshtml",
+      "find": "ToString\\(\"g\"\\)",
+      "replace": "ToString(\"G\")",
+      "scenarios": "u13*"
+    },
+    {
+      "id": "M09-throttle-not-recorded",
+      "what": "Failed logins no longer count toward the per-IP throttle",
+      "file": "MasterAntiqueRepair/MasterAntiqueRepair/App_Code/AuthService.cs",
+      "find": "IpThrottle\\.RecordAttempt\\(\"login\", ipAddress\\);\\s*if \\(user != null\\)\\s*\\{\\s*// Increments",
+      "replace": "if (user != null)\n            {\n                // Increments",
+      "scenarios": "u15*"
+    },
+    {
+      "id": "M10-aspx-redirect-temporary",
+      "what": ".aspx URLs redirect with 302 instead of 301",
+      "file": "MasterAntiqueRepair/MasterAntiqueRepair/Program.cs",
+      "find": "StatusCodes\\.Status301MovedPermanently",
+      "replace": "StatusCodes.Status302Found",
+      "scenarios": "s01*"
+    },
+    {
+      "id": "M11-soft-delete-ignored-at-login",
+      "what": "A soft-deleted user can still log in",
+      "file": "MasterAntiqueRepair/MasterAntiqueRepair/App_Code/AuthService.cs",
+      "find": "if \\(user != null && user\\.IsDeleted\\)",
+      "replace": "if (user != null && false)",
+      "scenarios": "u11*"
+    },
+    {
+      "id": "M12-update-panel-full-refresh",
+      "what": "Manager page sections refresh the whole page instead of only their panel",
+      "file": "MasterAntiqueRepair/MasterAntiqueRepair/Views/ManagerView/Index.cshtml",
+      "find": "ViewData\\[\"HasUpdatePanels\"\\] = true;",
+      "replace": "ViewData[\"HasUpdatePanels\"] = false;",
+      "scenarios": "u10*"
+    }
+  ]
+}

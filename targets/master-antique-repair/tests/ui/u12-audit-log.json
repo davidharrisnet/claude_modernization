@@ -1,0 +1,66 @@
+{
+  "name": "u12-audit-log",
+  "layer": "ui",
+  "covers": [
+    "AuditLogView.Page_Load",
+    "AuditLogView.AuditLogGrid_PageIndexChanging",
+    "AuditLogView.PageSizeList_SelectedIndexChanged",
+    "AuditLogView.Search_Click",
+    "AuditLogView.ClearSearch_Click",
+    "AuditLogView.AuditLogGrid_RowDataBound"
+  ],
+  "steps": [
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "manager"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "ManagerPass123!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "goto": "/AuditLogView"
+    },
+    {
+      "click": "#MainContent_AuditLogGrid a:text-is('2')"
+    },
+    {
+      "click": "#MainContent_AuditLogGrid a:text-is('Last')"
+    },
+    {
+      "select": "#MainContent_PageSizeList",
+      "value": "20"
+    },
+    {
+      "click": "#MainContent_AuditLogGrid a:text-is('3')"
+    },
+    {
+      "fill": "#MainContent_EntityIdSearchText",
+      "value": "4"
+    },
+    {
+      "click": "input[type=submit][value='Search']"
+    },
+    {
+      "fill": "#MainContent_EntityIdSearchText",
+      "value": "abc"
+    },
+    {
+      "click": "input[type=submit][value='Search']"
+    },
+    {
+      "click": "input[type=submit][value='Clear']"
+    },
+    {
+      "click": "#MainContent_AuditLogGrid a:text-is('View') >> nth=0"
+    }
+  ]
+}

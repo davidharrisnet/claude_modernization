@@ -1,0 +1,69 @@
+{
+  "name": "u09-employee-work",
+  "layer": "ui",
+  "covers": [
+    "EmployeeView.UnassignedGrid_RowCommand",
+    "EmployeeView.ConfirmComplete_Click",
+    "EmployeeView.PostComment_Click",
+    "R-AssignOnlyUnassigned",
+    "R-CompleteOnlyOwn",
+    "R-CommentRules"
+  ],
+  "steps": [
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "employee1"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "EmployeePass111!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": true
+    },
+    {
+      "click": "#MainContent_UnassignedGrid tr:has(> td:text-is('3')) input[value='Assign to Me']"
+    },
+    {
+      "click": "#MainContent_MyTicketsGrid tr:has(> td:text-is('2')) button:has-text('Mark Complete')",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_ModalCommentBox",
+      "value": "Re-glued the joint and clamped overnight."
+    },
+    {
+      "click": "#MainContent_ConfirmCompleteButton"
+    },
+    {
+      "click": "#MainContent_MyTicketsGrid tr:has(> td:text-is('3')) button:has-text('Mark Complete')",
+      "capture": false
+    },
+    {
+      "click": "#MainContent_ConfirmCompleteButton"
+    },
+    {
+      "click": "#MainContent_MyTicketsGrid tr:has(> td:text-is('1')) button:has-text('Add Comment')",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_NewCommentText",
+      "value": "Follow-up: re-waxed the top."
+    },
+    {
+      "click": "#MainContent_PostCommentButton"
+    },
+    {
+      "click": "#MainContent_MyTicketsGrid tr:has(> td:text-is('1')) button:has-text('Add Comment')",
+      "capture": false
+    },
+    {
+      "click": "#MainContent_PostCommentButton"
+    }
+  ]
+}

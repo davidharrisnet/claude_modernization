@@ -1,0 +1,51 @@
+{
+  "name": "u03-login-returnurl",
+  "layer": "ui",
+  "covers": [
+    "Login.LogIn",
+    "R-ReturnUrl",
+    "Login.Page_Load"
+  ],
+  "steps": [
+    {
+      "goto": "/Account/Login?ReturnUrl=%2FAuditLogView"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "manager"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "ManagerPass123!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "newContext": true
+    },
+    {
+      "goto": "/Account/Login?ReturnUrl=http%3A%2F%2Fexample.com%2F"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer1"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "CustomerPass111!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "newContext": true
+    },
+    {
+      "goto": "/Account/Login?ReturnUrl=%2FMetrics"
+    },
+    {
+      "click": "a:text-is('Sign up')"
+    }
+  ]
+}

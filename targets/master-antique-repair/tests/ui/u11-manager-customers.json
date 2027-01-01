@@ -1,0 +1,161 @@
+{
+  "name": "u11-manager-customers",
+  "layer": "ui",
+  "covers": [
+    "ManagerView.AddCustomer_Click",
+    "ManagerView.EditCustomerDropDown_SelectedIndexChanged",
+    "ManagerView.SaveCustomer_Click",
+    "ManagerView.DeleteCustomer_Click",
+    "R-DeletedCannotLogin",
+    "R-ActiveUsername"
+  ],
+  "steps": [
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "manager"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "ManagerPass123!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": true
+    },
+    {
+      "click": "button[data-target='#customerManagementBody']"
+    },
+    {
+      "fill": "#MainContent_NewCustomerUserName",
+      "value": "customer9"
+    },
+    {
+      "fill": "#MainContent_NewCustomerPassword",
+      "value": "Antique#2026"
+    },
+    {
+      "fill": "#MainContent_NewCustomerConfirmPassword",
+      "value": "Antique#2026"
+    },
+    {
+      "click": "input[type=submit][value='Add Customer']"
+    },
+    {
+      "fill": "#MainContent_NewCustomerUserName",
+      "value": "customer2"
+    },
+    {
+      "fill": "#MainContent_NewCustomerPassword",
+      "value": "Antique#2026"
+    },
+    {
+      "fill": "#MainContent_NewCustomerConfirmPassword",
+      "value": "Antique#2026"
+    },
+    {
+      "click": "input[type=submit][value='Add Customer']"
+    },
+    {
+      "select": "#MainContent_EditCustomerDropDown",
+      "value": "6"
+    },
+    {
+      "fill": "#MainContent_EditCustomerUserName",
+      "value": "customer2x"
+    },
+    {
+      "fill": "#MainContent_EditCustomerNewPassword",
+      "value": "Antique#2027"
+    },
+    {
+      "fill": "#MainContent_EditCustomerConfirmPassword",
+      "value": "Antique#2027"
+    },
+    {
+      "click": "input[type=submit][value='Save Changes'] >> nth=1"
+    },
+    {
+      "select": "#MainContent_EditCustomerDropDown",
+      "value": "12"
+    },
+    {
+      "click": "input[type=submit][value='Delete Customer']"
+    },
+    {
+      "click": "input[type=submit][value='Delete Customer']"
+    },
+    {
+      "fill": "#MainContent_NewCustomerUserName",
+      "value": "customer8"
+    },
+    {
+      "fill": "#MainContent_NewCustomerPassword",
+      "value": "Antique#2026"
+    },
+    {
+      "fill": "#MainContent_NewCustomerConfirmPassword",
+      "value": "Antique#2026"
+    },
+    {
+      "click": "input[type=submit][value='Add Customer']"
+    },
+    {
+      "newContext": true
+    },
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer2"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "CustomerPass222!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": true
+    },
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer2x"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "Antique#2027"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": true
+    },
+    {
+      "newContext": true
+    },
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer8"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "Antique#2026"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": true
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "name": "m02-comments",
+  "layer": "model",
+  "covers": [
+    "CommentService.AddCustomerComment",
+    "CommentService.AddEmployeeComment",
+    "R-CommentRules",
+    "R-CommentOwnership",
+    "User.AddComment",
+    "R-AuditLog"
+  ],
+  "calls": [
+    {
+      "type": "MasterAntiqueRepair.CommentService",
+      "method": "AddCustomerComment",
+      "args": [
+        5,
+        1,
+        "  Thanks, looks great!  "
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.CommentService",
+      "method": "AddCustomerComment",
+      "args": [
+        5,
+        2,
+        "not completed yet"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.CommentService",
+      "method": "AddCustomerComment",
+      "args": [
+        5,
+        4,
+        "someone else's ticket"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.CommentService",
+      "method": "AddCustomerComment",
+      "args": [
+        5,
+        1,
+        ""
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.CommentService",
+      "method": "AddCustomerComment",
+      "args": [
+        5,
+        1,
+        "tab\tand bell\u0007"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.CommentService",
+      "method": "AddCustomerComment",
+      "args": [
+        null,
+        1,
+        "anonymous"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.CommentService",
+      "method": "AddEmployeeComment",
+      "args": [
+        2,
+        1,
+        "Polished the finish again."
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.CommentService",
+      "method": "AddEmployeeComment",
+      "args": [
+        2,
+        4,
+        "not my ticket"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.CommentService",
+      "method": "AddEmployeeComment",
+      "args": [
+        5,
+        1,
+        "a customer id"
+      ]
+    }
+  ]
+}

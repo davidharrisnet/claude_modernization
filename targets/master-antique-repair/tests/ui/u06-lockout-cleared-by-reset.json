@@ -1,0 +1,147 @@
+{
+  "name": "u06-lockout-cleared-by-reset",
+  "layer": "ui",
+  "covers": [
+    "R-Lockout",
+    "R-ResetToken",
+    "AuthService.ResetPassword"
+  ],
+  "steps": [
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer4"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "wrong-password"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer4"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "wrong-password"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer4"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "wrong-password"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer4"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "wrong-password"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer4"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "wrong-password"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer4"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "CustomerPass444!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": true
+    },
+    {
+      "goto": "/Account/ForgotPassword"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer4"
+    },
+    {
+      "click": "input[type=submit][value='Request reset link']"
+    },
+    {
+      "click": "#MainContent_ResetLinkHyperLink"
+    },
+    {
+      "fill": "#MainContent_NewPassword",
+      "value": "Unlocked#2026"
+    },
+    {
+      "fill": "#MainContent_ConfirmPassword",
+      "value": "Unlocked#2026"
+    },
+    {
+      "click": "input[type=submit][value='Reset password']"
+    },
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer4"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "Unlocked#2026"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": true
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "u14-metrics",
+  "layer": "ui",
+  "covers": [
+    "Metrics.Page_Load",
+    "R-MetricsWindow"
+  ],
+  "steps": [
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "manager"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "ManagerPass123!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "goto": "/Metrics"
+    }
+  ]
+}

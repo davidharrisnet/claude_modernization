@@ -1,0 +1,43 @@
+{
+  "_comment": "Reviewed list of values that legitimately differ between runs or between the two platforms' plumbing. Everything not listed here must match exactly. Hidden inputs (__VIEWSTATE, __EVENTVALIDATION, anti-forgery tokens) are never recorded by the harness, so they need no entry.",
+  "text": [
+    {
+      "_why": "Web Forms postback links carry generated control names (ctl00$ctl16$...) that depend on the control tree; what a postback link does is its argument (e.g. Page$2 for a grid page).",
+      "pattern": "^javascript:__doPostBack\\('[^']*','([^']*)'\\)$",
+      "replace": "postback($1)"
+    },
+    {
+      "_why": "The two apps run side by side on different harness ports; an absolute URL shown on a page (the reset link) carries the port of the app that rendered it.",
+      "pattern": "http://localhost:\\d+",
+      "replace": "http://localhost:<port>"
+    },
+    {
+      "_why": "Password reset tokens are freshly generated and protected per run.",
+      "pattern": "code=[^&\\s\"]+",
+      "replace": "code=<token>"
+    }
+  ],
+  "runTimeDates": [
+    {
+      "_why": "Dates shown on pages ({0:g} format) that the scenario itself created (e.g. a ticket submitted now).",
+      "pattern": "\\b\\d{1,2}/\\d{1,2}/\\d{4} \\d{1,2}:\\d{2}\\s[AP]M\\b",
+      "format": "M/d/yyyy h:mm tt"
+    },
+    {
+      "_why": "Database and service-call timestamps written by the scenario itself.",
+      "pattern": "\\b\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}\\b",
+      "format": "yyyy-MM-ddTHH:mm:ss.fff"
+    }
+  ],
+  "db": {
+    "_why": "Salted password hashes and random security stamps differ on every write; they are compared as unchanged/changed against the snapshot, plus the hash format version.",
+    "baselineColumns": ["Users.PasswordHash", "Users.SecurityStamp"],
+    "ignoreColumns": []
+  },
+  "model": {
+    "_why": "The runner reports which runtime it ran on; that is the point of the comparison, not a result.",
+    "ignoreFields": ["runtime"],
+    "_whyMaskFields": "Service calls return User objects; their salted hash and random stamp differ on every run. The hash keeps its format version (v0 = Identity 2), so a hash rewritten in a newer format would still show.",
+    "maskFields": { "PasswordHash": "hash", "SecurityStamp": "value" }
+  }
+}

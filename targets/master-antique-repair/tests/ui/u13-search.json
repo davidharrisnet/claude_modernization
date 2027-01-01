@@ -1,0 +1,121 @@
+{
+  "name": "u13-search",
+  "layer": "ui",
+  "covers": [
+    "TicketDetailView.Page_Load",
+    "TicketDetailView.TicketIdDropDown_SelectedIndexChanged",
+    "TicketDetailView.Search_Click",
+    "TicketDetailView.CustomerIdDropDown_SelectedIndexChanged",
+    "TicketDetailView.CustomerSearch_Click",
+    "TicketDetailView.EmployeeIdDropDown_SelectedIndexChanged",
+    "TicketDetailView.EmployeeSearch_Click",
+    "TicketDetailView.CommentSearch_Click",
+    "R-SearchIncludesDeleted"
+  ],
+  "steps": [
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "manager"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "ManagerPass123!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "goto": "/TicketDetailView"
+    },
+    {
+      "select": "#MainContent_TicketIdDropDown",
+      "value": "4"
+    },
+    {
+      "fill": "#MainContent_TicketIdText",
+      "value": "999"
+    },
+    {
+      "click": "#TicketSearchPane input[type=submit][value='Search']"
+    },
+    {
+      "fill": "#MainContent_TicketIdText",
+      "value": "abc"
+    },
+    {
+      "click": "#TicketSearchPane input[type=submit][value='Search']"
+    },
+    {
+      "fill": "#MainContent_TicketIdText",
+      "value": "7"
+    },
+    {
+      "click": "#TicketSearchPane input[type=submit][value='Search']"
+    },
+    {
+      "click": "a[href='#CustomerSearchPane']"
+    },
+    {
+      "select": "#MainContent_CustomerIdDropDown",
+      "value": "6"
+    },
+    {
+      "fill": "#MainContent_CustomerIdText",
+      "value": "2"
+    },
+    {
+      "click": "#CustomerSearchPane input[type=submit][value='Search']"
+    },
+    {
+      "click": "a[href='#EmployeeSearchPane']"
+    },
+    {
+      "fill": "#MainContent_EmployeeIdText",
+      "value": "3"
+    },
+    {
+      "click": "#EmployeeSearchPane input[type=submit][value='Search']"
+    },
+    {
+      "select": "#MainContent_EmployeeIdDropDown",
+      "value": "2"
+    },
+    {
+      "click": "a[href='#CommentSearchPane']"
+    },
+    {
+      "click": "#CommentSearchPane input[type=submit][value='Search']"
+    },
+    {
+      "fill": "#MainContent_CommentSearchText",
+      "value": "oak"
+    },
+    {
+      "click": "#CommentSearchPane input[type=submit][value='Search']"
+    },
+    {
+      "fill": "#MainContent_CommentSearchText",
+      "value": "zzz-no-match"
+    },
+    {
+      "click": "#CommentSearchPane input[type=submit][value='Search']"
+    },
+    {
+      "goto": "/TicketDetailView?id=7"
+    },
+    {
+      "click": "#TicketSearchPane dd a >> nth=0"
+    },
+    {
+      "goto": "/TicketDetailView?employeeId=4"
+    },
+    {
+      "goto": "/TicketDetailView?customerId=999"
+    }
+  ]
+}

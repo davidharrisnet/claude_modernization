@@ -1,0 +1,60 @@
+{
+  "name": "m01-submit-ticket",
+  "layer": "model",
+  "covers": [
+    "TicketService.SubmitTicket",
+    "Ticket.CreateSubmitted",
+    "AuditLogger.Log",
+    "TicketService.GetMyTickets",
+    "R-AuditLog"
+  ],
+  "calls": [
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "SubmitTicket",
+      "args": [
+        5,
+        "  Chair leg is loose  "
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "SubmitTicket",
+      "args": [
+        5,
+        "   "
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "SubmitTicket",
+      "args": [
+        5,
+        "bell\u0007char"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "SubmitTicket",
+      "args": [
+        2,
+        "employee is not a customer"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "SubmitTicket",
+      "args": [
+        null,
+        "no user"
+      ]
+    },
+    {
+      "type": "MasterAntiqueRepair.TicketService",
+      "method": "GetMyTickets",
+      "args": [
+        5
+      ]
+    }
+  ]
+}

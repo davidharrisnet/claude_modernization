@@ -1,0 +1,45 @@
+{
+  "name": "u08-customer-comments",
+  "layer": "ui",
+  "covers": [
+    "CustomerView.PostComment_Click",
+    "R-CommentRules",
+    "CustomerView.MyTicketsGrid_RowDataBound"
+  ],
+  "steps": [
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer1"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "CustomerPass111!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": true
+    },
+    {
+      "click": "#MainContent_MyTicketsGrid tr:has(> td:text-is('1')) button:has-text('Add Comment')",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_NewCommentText",
+      "value": "  Thank you - it looks wonderful.  "
+    },
+    {
+      "click": "#MainContent_PostCommentButton"
+    },
+    {
+      "click": "#MainContent_MyTicketsGrid tr:has(> td:text-is('1')) button:has-text('Add Comment')",
+      "capture": false
+    },
+    {
+      "click": "#MainContent_PostCommentButton"
+    }
+  ]
+}

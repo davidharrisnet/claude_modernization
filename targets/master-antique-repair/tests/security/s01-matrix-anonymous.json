@@ -1,0 +1,70 @@
+{
+  "name": "s01-matrix-anonymous",
+  "layer": "security",
+  "covers": [
+    "R-RoleGuard",
+    "R-FriendlyUrls",
+    "R-404Home",
+    "Site.master nav"
+  ],
+  "role": "anonymous",
+  "steps": [
+    {
+      "goto": "/"
+    },
+    {
+      "goto": "/Default"
+    },
+    {
+      "goto": "/Default.aspx"
+    },
+    {
+      "goto": "/Account/Login"
+    },
+    {
+      "goto": "/Account/Login.aspx"
+    },
+    {
+      "goto": "/Account/CustomerSignUp"
+    },
+    {
+      "goto": "/Account/ForgotPassword"
+    },
+    {
+      "goto": "/Account/ResetPassword"
+    },
+    {
+      "goto": "/CustomerView"
+    },
+    {
+      "goto": "/CustomerView.aspx"
+    },
+    {
+      "goto": "/SubmitRepair"
+    },
+    {
+      "goto": "/EmployeeView"
+    },
+    {
+      "goto": "/ManagerView"
+    },
+    {
+      "goto": "/AuditLogView"
+    },
+    {
+      "goto": "/TicketDetailView"
+    },
+    {
+      "goto": "/TicketDetailView.aspx?id=4"
+    },
+    {
+      "goto": "/Metrics"
+    },
+    {
+      "goto": "/NoSuchPage"
+    },
+    {
+      "goto": "/Content/Site.css"
+    }
+  ]
+}

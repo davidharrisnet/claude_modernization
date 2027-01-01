@@ -1,0 +1,89 @@
+{
+  "name": "v03-manager-markup",
+  "layer": "ui",
+  "covers": [
+    "ManagerView.SaveEmployee_Click",
+    "Metrics.Page_Load",
+    "TicketDetailView.CommentSearch_Click",
+    "SignUp.SignUp_Click"
+  ],
+  "_probes": "Text that passes request validation but contains an HTML entity (a renamed employee shown in the Metrics literal), a comment search with markup (partial postback), and a sign-up user name with markup.",
+  "steps": [
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "manager"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "ManagerPass123!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "goto": "/ManagerView",
+      "capture": false
+    },
+    {
+      "click": "button[data-target='#employeeManagementBody']",
+      "capture": false
+    },
+    {
+      "select": "#MainContent_EditEmployeeDropDown",
+      "value": "2"
+    },
+    {
+      "fill": "#MainContent_EditEmployeeUserName",
+      "value": "Ann &amp; Bob"
+    },
+    {
+      "click": "input[type=submit][value='Save Changes'] >> nth=0"
+    },
+    {
+      "goto": "/Metrics"
+    },
+    {
+      "goto": "/TicketDetailView"
+    },
+    {
+      "click": "a[href='#CommentSearchPane']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_CommentSearchText",
+      "value": "<b>oak"
+    },
+    {
+      "click": "#CommentSearchPane input[type=submit][value='Search']"
+    },
+    {
+      "newContext": true
+    },
+    {
+      "goto": "/Account/CustomerSignUp"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "<i>newbie</i>"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "Antique#2026"
+    },
+    {
+      "fill": "#MainContent_ConfirmPassword",
+      "value": "Antique#2026"
+    },
+    {
+      "click": "input[type=submit][value='Sign Up']"
+    },
+    {
+      "goto": "/"
+    }
+  ]
+}

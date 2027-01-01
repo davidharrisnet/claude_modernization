@@ -18,10 +18,17 @@
     },
     "connectionStringName": "DefaultConnection",
     "port": 57990,
-    "readyPath": "/Account/Login"
+    "readyPath": "/Account/Login",
+    "model": { "assembly": "MasterAntiqueRepairData" }
   },
   "upgrade": {
-    "repo": "../../../master-antique-repair-upgrade"
+    "repo": "../../../master-antique-repair-upgrade",
+    "webProject": "MasterAntiqueRepair/MasterAntiqueRepair/MasterAntiqueRepair.csproj",
+    "dataProject": "MasterAntiqueRepair/MasterAntiqueRepairData/MasterAntiqueRepairData.csproj",
+    "entryAssembly": "MasterAntiqueRepair.dll",
+    "configFile": "MasterAntiqueRepair.dll.config",
+    "connectionStringName": "DefaultConnection",
+    "port": 57991
   },
   "database": {
     "server": "(localdb)\\MSSQLLocalDB",

@@ -16,3 +16,6 @@ C:\Users\Bilbo\Documents\dev\aspnet\claude_modernization\targets\master-antique-
 C:\Users\Bilbo\Documents\dev\aspnet\claude_modernization\targets\master-antique-repair\work\runner-legacyB\ModelRunner.exe.config
 C:\Users\Bilbo\Documents\dev\aspnet\claude_modernization\targets\master-antique-repair\work\runner-legacyB\ModelRunner.exe
 C:\Users\Bilbo\Documents\dev\aspnet\claude_modernization\targets\master-antique-repair\work\runner-legacyB\ModelRunner.pdb
+C:\Users\Bilbo\Documents\dev\aspnet\claude_modernization\targets\master-antique-repair\work\runner-legacyV\ModelRunner.exe.config
+C:\Users\Bilbo\Documents\dev\aspnet\claude_modernization\targets\master-antique-repair\work\runner-legacyV\ModelRunner.exe
+C:\Users\Bilbo\Documents\dev\aspnet\claude_modernization\targets\master-antique-repair\work\runner-legacyV\ModelRunner.pdb

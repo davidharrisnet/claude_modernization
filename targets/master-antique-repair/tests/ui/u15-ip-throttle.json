@@ -1,0 +1,274 @@
+{
+  "name": "u15-ip-throttle",
+  "layer": "ui",
+  "covers": [
+    "R-IpThrottle",
+    "AuthService.Login"
+  ],
+  "steps": [
+    {
+      "goto": "/Account/Login"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder0"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-0"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder1"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-1"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder2"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-2"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder3"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-3"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder4"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-4"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder5"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-5"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder6"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-6"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder7"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-7"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder8"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-8"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder9"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-9"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder10"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-10"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder11"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-11"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder12"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-12"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder13"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-13"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder14"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-14"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder15"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-15"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder16"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-16"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder17"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-17"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder18"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-18"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": true
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "intruder19"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "guess-19"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": true
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "manager"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "ManagerPass123!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "goto": "/Account/ForgotPassword"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "manager"
+    },
+    {
+      "click": "input[type=submit][value='Request reset link']"
+    }
+  ]
+}

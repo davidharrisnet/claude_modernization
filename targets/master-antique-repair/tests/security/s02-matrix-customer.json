@@ -1,0 +1,86 @@
+{
+  "name": "s02-matrix-customer",
+  "layer": "security",
+  "covers": [
+    "R-RoleGuard",
+    "R-FriendlyUrls",
+    "R-404Home",
+    "Site.master nav"
+  ],
+  "role": "customer1",
+  "steps": [
+    {
+      "goto": "/Account/Login",
+      "capture": false
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer1"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "CustomerPass111!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']",
+      "capture": false
+    },
+    {
+      "goto": "/"
+    },
+    {
+      "goto": "/Default"
+    },
+    {
+      "goto": "/Default.aspx"
+    },
+    {
+      "goto": "/Account/Login"
+    },
+    {
+      "goto": "/Account/Login.aspx"
+    },
+    {
+      "goto": "/Account/CustomerSignUp"
+    },
+    {
+      "goto": "/Account/ForgotPassword"
+    },
+    {
+      "goto": "/Account/ResetPassword"
+    },
+    {
+      "goto": "/CustomerView"
+    },
+    {
+      "goto": "/CustomerView.aspx"
+    },
+    {
+      "goto": "/SubmitRepair"
+    },
+    {
+      "goto": "/EmployeeView"
+    },
+    {
+      "goto": "/ManagerView"
+    },
+    {
+      "goto": "/AuditLogView"
+    },
+    {
+      "goto": "/TicketDetailView"
+    },
+    {
+      "goto": "/TicketDetailView.aspx?id=4"
+    },
+    {
+      "goto": "/Metrics"
+    },
+    {
+      "goto": "/NoSuchPage"
+    },
+    {
+      "goto": "/Content/Site.css"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "name": "u05-forgot-reset",
+  "layer": "ui",
+  "covers": [
+    "ForgotPassword.Submit_Click",
+    "ResetPassword.Page_Load",
+    "ResetPassword.ResetPassword_Click",
+    "R-ResetToken",
+    "AuthService.RequestPasswordReset",
+    "AuthService.ResetPassword",
+    "R-AuditLog"
+  ],
+  "steps": [
+    {
+      "goto": "/Account/ForgotPassword"
+    },
+    {
+      "click": "input[type=submit][value='Request reset link']"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "nobody-here"
+    },
+    {
+      "click": "input[type=submit][value='Request reset link']"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer3"
+    },
+    {
+      "click": "input[type=submit][value='Request reset link']"
+    },
+    {
+      "click": "#MainContent_ResetLinkHyperLink"
+    },
+    {
+      "fill": "#MainContent_NewPassword",
+      "value": "Renewed#2026"
+    },
+    {
+      "fill": "#MainContent_ConfirmPassword",
+      "value": "Renewed#2027"
+    },
+    {
+      "click": "input[type=submit][value='Reset password']"
+    },
+    {
+      "fill": "#MainContent_NewPassword",
+      "value": "weak"
+    },
+    {
+      "fill": "#MainContent_ConfirmPassword",
+      "value": "weak"
+    },
+    {
+      "click": "input[type=submit][value='Reset password']"
+    },
+    {
+      "regoto": true
+    },
+    {
+      "fill": "#MainContent_NewPassword",
+      "value": "Renewed#2026"
+    },
+    {
+      "fill": "#MainContent_ConfirmPassword",
+      "value": "Renewed#2026"
+    },
+    {
+      "click": "input[type=submit][value='Reset password']"
+    },
+    {
+      "regoto": true
+    },
+    {
+      "goto": "/Account/Login"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer3"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "CustomerPass333!"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "fill": "#MainContent_UserName",
+      "value": "customer3"
+    },
+    {
+      "fill": "#MainContent_Password",
+      "value": "Renewed#2026"
+    },
+    {
+      "click": "input[type=submit][value='Log in']"
+    },
+    {
+      "newContext": true
+    },
+    {
+      "goto": "/Account/ResetPassword?userId=7&code=not-a-real-token"
+    },
+    {
+      "goto": "/Account/ResetPassword?userId=abc"
+    }
+  ]
+}
